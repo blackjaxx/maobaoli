@@ -1,68 +1,91 @@
-# 猫暴力 · 个人养猫分享与流浪动物保护科普网站
+<div align="right">
+<details>
+<summary><b>语言</b></summary>
 
-一个纯静态的个人小站：记录调皮美短「猫暴力」的日常照片，提供猫咪百科科普，分享新手养猫经验，也关注流浪动物保护。
-无框架、无构建步骤，直接在浏览器中打开即可预览。
+- [English](README.en.md)
+- **简体中文**
 
-## 快速预览
+</details>
+</div>
 
-- **方式一**：直接双击 `index.html`。
-- **方式二**（推荐）：在 `stray-home` 目录下启动本地服务器：
+# 猫暴力 · 养猫日常 · 猫咪百科与流浪动物保护
+
+**一只调皮美短虎斑的日常，和一份给新手铲屎官的养猫手册。**
+
+记录 4 岁美短虎斑「猫暴力」的日常照片，顺便整理了一份猫咪百科、新手养猫技巧、常见病症速查和流浪动物保护科普。纯静态单页面，无框架、无构建，中英双语可切换。
+
+[![在线访问](https://img.shields.io/badge/在线访问-blackjaxx.github.io-D96C2C?style=flat)](https://blackjaxx.github.io/maobaoli/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/blackjaxx/maobaoli?style=flat)](https://github.com/blackjaxx/maobaoli/stargazers)
+
+![首页](screenshot.jpg)
+
+<img src="screenshot-mobile.jpg" width="300" alt="手机端">
+
+## 快速开始
+
+- **在线**：打开 <https://blackjaxx.github.io/maobaoli/>
+- **本地**：直接双击 `index.html`，或在本目录启动一个静态服务器：
 
 ```bash
-cd stray-home
 python3 -m http.server 8000
 # 浏览器访问 http://localhost:8000
 ```
 
+## 功能
+
+- **中英双语**：页面右上角「中文 / EN」一键切换，英文语言包按需加载；`?lang=en` 可直接分享英文版，选择会记在浏览器里
+- **我家猫**：基本档案、小传、爱好标签与精选瞬间
+- **照片墙**：8 张日常照片，点击打开灯箱大图，支持左右按钮与键盘 ←/→ 翻页、Esc / 点遮罩关闭
+- **猫咪百科**：21 条科普卡片（感官与生理 / 营养与饮食 / 行为与习惯 / 有趣冷知识）、猫语速查折叠卡（8 个常见信号）、猫年龄换算器、8 个常见品种图鉴（按特点筛选）、6 种重大疾病速览
+- **保护流浪动物**：流浪现状与成因、六件可以做的事、遇到流浪动物的五步指引、领养前自测清单（进度条交互）、「为流浪动物助力」点赞
+- **养猫技巧**：新手养猫的六条心得
+- **病症速查**：10 张卡片（9 类常见病症 + 家庭常备小药箱），可按部位筛选，每张卡按「识别 / 居家 / 就医」三级展开；另附就医红线清单
+- **常见问题**：6 个新手高频疑问手风琴
+- **访客统计**：页脚显示累计访问次数与访客设备数（近似，UV 按 localStorage 按设备去重）
+
+## 多语言
+
+页面文案以中文原文为 key，英文语言包在 `lang/en.js`，缺失的 key 自动回退中文。改完中文文案后跑一下校验工具：
+
+```bash
+node tools/i18n-check.mjs                    # 检查语言包覆盖、占位符与 HTML 标签是否一致
+node tools/i18n-check.mjs --export keys.json # 导出待翻译 key 列表（交给翻译）
+```
+
+想加别的语言：在 `js/main.js` 的 `LANGS` 里加一项，新建 `lang/<code>.js`（格式照抄 `lang/en.js`），再跑一遍校验即可。
+
 ## 目录结构
 
 ```
-stray-home/
+maobaoli/
 ├── index.html          # 页面结构（首页 / 我家猫 / 照片墙 / 猫咪百科 / 保护流浪动物 / 养猫技巧 / 病症速查 / 常见问题 / 页脚）
 ├── css/style.css       # 设计令牌 + 全部样式
-├── js/main.js          # 照片数据 + 灯箱等交互
-└── assets/
-    ├── favicon.svg     # 爪印站点图标
-    └── cat/            # 猫暴力本人出镜的 8 张照片
-        ├── photo-1-box.jpg       # 纸箱躺法
-        ├── photo-2-walk.jpg      # 牵引遛弯
-        ├── photo-3-laptop.jpg    # 笔记本后监工
-        ├── photo-4-selfie.jpg    # 窝里自拍
-        ├── photo-5-grumpy.jpg    # 起床气
-        ├── photo-6-portrait.jpg  # 毛球项圈坐姿（首屏大图）
-        ├── photo-7-yawn.jpg      # 哈欠
-        └── photo-8-lean.jpg      # 窝边优雅靠（档案配图）
+├── js/main.js          # 照片数据、双语切换与全部交互
+├── lang/en.js          # 英文语言包（中文原文即 key）
+├── tools/i18n-check.mjs # 多语言校验脚本（无第三方依赖）
+├── assets/
+│   ├── favicon.svg     # 爪印站点图标
+│   └── cat/            # 猫暴力本人出镜的 8 张照片
+├── .github/ISSUE_TEMPLATE/  # Issue 模板（内容纠错 / 功能建议）
+├── screenshot.jpg / screenshot-mobile.jpg / og.png
+├── LICENSE
+└── .nojekyll
 ```
 
-## ✏️ 常见修改
+## 常见修改
 
 ### 改照片 / 加照片
 1. 把新照片放入 `assets/cat/`（建议最长边 ≤1600px，可用 macOS 自带 `sips -Z 1600 xxx.jpg` 压缩）。
-2. 编辑 `js/main.js` 顶部的 `PHOTOS` 数组：增删条目或改 `cap`（图注）、`alt`（无障碍描述）即可，
-   照片墙与「我家猫」版块的精选瞬间都会自动同步。
-3. 首屏大图与档案配图固定引用 `photo-6-portrait.jpg` 和 `photo-8-lean.jpg`，想换图直接替换同名文件
-   （或同步修改 `index.html` 中对应的 `<img src>`）。
+2. 编辑 `js/main.js` 顶部的 `PHOTOS` 数组：增删条目或改 `cap`（图注）、`alt`（无障碍描述）即可，照片墙与「我家猫」版块的精选瞬间都会自动同步；改完中文记得在 `lang/en.js` 里补上对应的英文。
+3. 首屏大图与档案配图固定引用 `photo-6-portrait.jpg` 和 `photo-8-lean.jpg`，想换图直接替换同名文件（或同步修改 `index.html` 中对应的 `<img src>`）。
 
 ### 改猫咪档案 / 文案
-- 档案表（名字、性别、年龄、品种、来历、性格）与小传在 `index.html` 的「我家猫」版块，直接编辑。
-- 技巧卡片、FAQ、页脚文案同样都在 `index.html` 里，改完保存刷新即可。
+- 档案表（名字、性别、年龄、品种、来历、性格）、小传、技巧卡片、FAQ、页脚文案都在 `index.html` 里，直接编辑；改完中文后运行 `node tools/i18n-check.mjs`，看看英文包缺哪条。
 
 ### 改配色 / 字体
 - 设计令牌集中在 `css/style.css` 顶部的 `:root` 变量中，改一处全局生效。
 - 标题衬线字体通过 Google Fonts 加载 Noto Serif SC，离线时自动回退系统字体。
-
-## 交互功能清单
-
-- 吸顶导航平滑滚动 + 当前版块高亮；移动端汉堡菜单
-- 照片墙：点击打开灯箱大图，支持左右按钮与键盘 ←/→ 翻页、Esc/点遮罩关闭
-- 「我家猫」精选瞬间：与照片墙共用同一灯箱
-- 猫咪百科：科普条目分类 Tab、猫语速查折叠卡、猫年龄换算器、品种图鉴按特点筛选
-- 保护流浪动物：现状与行动科普、遇到流浪动物五步指引、领养前自测清单（进度条交互）
-- 病症速查：9 类常见病症「识别 / 居家 / 就医」三级卡片（可按类别筛选）、平价药品参考、就医红线清单
-  ⚠️ 健康内容仅供家庭应急参考，不构成医疗建议；人用药物给猫使用前先咨询剂量
-- **助力点赞**：「为流浪动物助力」爱心按钮，真实累计计数（第三方 Abacus 服务，CORS 全开放）
-- **访客统计**：页脚显示累计访问次数 + 独立访客设备数（近似，UV 用 localStorage 按设备去重）
-- FAQ 手风琴、滚动渐显、返回顶部
 
 ## 计数服务说明
 
@@ -73,14 +96,27 @@ stray-home/
 - 键名长度要求 3–64 字符；该服务无管理后台，如需清零只能更换键名或命名空间
 - 仅记录点击/访问次数，不涉及个人身份信息
 
+## 隐私
+
+纯静态单页面：无后端、无构建、无数据收集、无第三方统计。只有两类外部请求：计数服务 Abacus（访问次数与助力），以及切换语言时按需加载同站点的语言包 `lang/en.js`。语言偏好只存在你自己浏览器的 `localStorage` 里。
+
+## 反馈
+
+科普内容有误、照片或档案想补充，或者想要新功能，欢迎开 Issue：
+
+- [内容纠错](https://github.com/blackjaxx/maobaoli/issues/new?template=content-correction.md)
+- [功能建议](https://github.com/blackjaxx/maobaoli/issues/new?template=feature-request.md)
+
 ## 说明
 
-- 本站为个人养猫分享网站：照片均为博主实拍，养猫内容为个人经验分享，不构成医疗建议。
+- 本站为个人养猫分享网站：照片均为博主实拍，养猫内容为个人经验分享，不构成医疗建议；猫咪健康问题请咨询专业兽医。
 - 联系方式、社交媒体等处统一以「待补充」占位，可自行填写。
-- 无任何后端与数据收集，纯静态页面。
 
 ## 内容参考
 
-- 档案健康字段（绝育/免疫/驱虫）与「封窗防坠楼」领养审核标准，参考了 GitHub 上开源的校园猫档案与领养小程序项目：
-  [zhiiee/cats（流浪猫速查手册）](https://github.com/zhiiee/cats)、[rictt/cat-adoption](https://github.com/rictt/cat-adoption)
-- 百科数据参考[维基百科「猫」「猫粮」「牛磺酸」「猫传染性腹膜炎」条目](https://zh.wikipedia.org/wiki/%E7%8C%AB)。
+- 档案健康字段（绝育/免疫/驱虫）与「封窗防坠楼」领养审核标准，参考了 GitHub 上开源的校园猫档案与领养小程序项目：[zhiiee/cats（流浪猫速查手册）](https://github.com/zhiiee/cats)、[rictt/cat-adoption](https://github.com/rictt/cat-adoption)
+- 百科数据参考[维基百科「猫」「猫粮」「牛磺酸」「猫传染性腹膜炎」条目](https://zh.wikipedia.org/wiki/%E7%8C%AB)
+
+## License
+
+[MIT](LICENSE)

@@ -1,6 +1,7 @@
 /* =====================================================
    猫暴力 · 交互脚本
    照片数据与文案修改请编辑本文件顶部的 PHOTOS 数组
+   多语言：中文原文即 key，英文语言包在 lang/en.js
    ===================================================== */
 "use strict";
 
@@ -19,21 +20,173 @@ const PHOTOS = [
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+/* =====================================================
+   多语言：中文原文即 key，缺译文时自动回退中文
+   ===================================================== */
+const LANGS = [
+  { code: "zh", name: "简体中文", file: null },
+  { code: "en", name: "English", file: "lang/en.js" },
+];
+const LANG_KEY = "maobaoli.lang";
+let LANG = null;
+
+function tr(src, params) {
+  if (src == null) return src;
+  let s = (LANG && LANG.map[src]) || src;
+  if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in params ? params[k] : m));
+  return s;
+}
+
+const TR_ATTRS = ["title", "placeholder", "alt", "aria-label"];
+const SKIP_TAGS = /^(SCRIPT|STYLE|NOSCRIPT|OPTION)$/;
+const SRC_NODES = [];
+const SRC_ATTRS = [];
+
+function walkText(cb) {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (SKIP_TAGS.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  while (w.nextNode()) cb(w.currentNode);
+}
+
+function snapshotDOM() {
+  walkText((n) => SRC_NODES.push([n, n.nodeValue]));
+  document.body.querySelectorAll(TR_ATTRS.map((a) => "[" + a + "]").join(",")).forEach((el) => {
+    TR_ATTRS.forEach((a) => {
+      if (el.hasAttribute(a)) SRC_ATTRS.push([el, a, el.getAttribute(a)]);
+    });
+  });
+}
+
+function restoreDOM() {
+  for (const [n, v] of SRC_NODES) if (n.parentNode) n.nodeValue = v;
+  for (const [el, a, v] of SRC_ATTRS) if (el.isConnected) el.setAttribute(a, v);
+}
+
+function translateDOM() {
+  if (!LANG) return;
+  const map = LANG.map;
+  walkText((n) => {
+    const raw = n.nodeValue;
+    const key = raw.trim();
+    if (key && map[key] != null) n.nodeValue = raw.replace(key, () => map[key]);
+  });
+  document.body.querySelectorAll(TR_ATTRS.map((a) => "[" + a + "]").join(",")).forEach((el) => {
+    for (const a of TR_ATTRS) {
+      const v = el.getAttribute(a);
+      if (v && map[v.trim()] != null) el.setAttribute(a, map[v.trim()]);
+    }
+  });
+}
+
+const SRC_TITLE = document.title;
+const SRC_DESC = (document.querySelector('meta[name="description"]') || {}).content || "";
+
+function setMeta(sel, val) {
+  const el = document.querySelector(sel);
+  if (el) el.setAttribute("content", val);
+}
+
+function loadLang(code) {
+  return new Promise((resolve, reject) => {
+    const l = LANGS.find((x) => x.code === code);
+    if (!l || !l.file) { LANG = null; resolve(); return; }
+    if (window.MAOBAOLI_LANG && window.MAOBAOLI_LANG.code === code) {
+      LANG = window.MAOBAOLI_LANG;
+      resolve();
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = l.file;
+    s.onload = () => {
+      const pack = window.MAOBAOLI_LANG;
+      if (pack && pack.code === code && pack.map) { LANG = pack; resolve(); }
+      else reject(new Error("bad pack: " + code));
+    };
+    s.onerror = () => reject(new Error("load failed: " + code));
+    document.head.appendChild(s);
+  });
+}
+
+function matchLang(tag) {
+  if (!tag) return null;
+  const t = String(tag).toLowerCase();
+  if (t.startsWith("zh")) return LANGS[0];
+  return LANGS.find((l) => l.code === t || t.startsWith(l.code + "-")) || null;
+}
+
+function pickLang() {
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+  const q = new URLSearchParams(location.search).get("lang");
+  const nav = (navigator.language || "zh-CN").toLowerCase();
+  /* 优先级：?lang= 参数 → 本地记忆 → 浏览器语言（中文→中文，其余→英文）→ 默认中文 */
+  return matchLang(q) || matchLang(saved) || (nav.startsWith("zh") ? LANGS[0] : LANGS[1]);
+}
+
+function syncLangSwitch() {
+  $$(".lang-switch__btn").forEach((b) => {
+    const active = LANG ? b.dataset.lang === LANG.code : b.dataset.lang === "zh";
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function applyLang() {
+  restoreDOM();
+  renderGallery();
+  updateAge();
+  updateHealthCount();
+  updateChecklist();
+  renderSupport();
+  syncNavToggle();
+  translateDOM();
+
+  document.documentElement.lang = LANG ? LANG.code : "zh-CN";
+  document.title = tr(SRC_TITLE);
+  setMeta('meta[name="description"]', tr(SRC_DESC));
+  setMeta('meta[property="og:title"]', tr(SRC_TITLE));
+  setMeta('meta[property="og:description"]', tr(SRC_DESC));
+  setMeta('meta[name="twitter:title"]', tr(SRC_TITLE));
+  setMeta('meta[name="twitter:description"]', tr(SRC_DESC));
+  syncLangSwitch();
+}
+
+async function setLang(code, persist) {
+  try { await loadLang(code); } catch (e) { LANG = null; }
+  if (persist) {
+    try { localStorage.setItem(LANG_KEY, LANG ? LANG.code : "zh"); } catch (e) {}
+    const u = new URL(location.href);
+    u.searchParams.delete("lang");
+    try { history.replaceState(null, "", u.pathname + u.search + location.hash); } catch (e) {}
+  }
+  applyLang();
+}
+
+$$(".lang-switch__btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const code = btn.dataset.lang;
+    if ((code === "zh" && !LANG) || (LANG && LANG.code === code)) return;
+    setLang(code, true);
+  });
+});
+
+/* 记录中文原文，供切换语言时还原与重新翻译 */
+snapshotDOM();
+
 /* ---------- 渲染照片墙 ---------- */
 const galleryGrid = $("#galleryGrid");
 
-function galleryItem(photo, i) {
-  return `
+function renderGallery() {
+  galleryGrid.innerHTML = PHOTOS.map((photo, i) => `
   <figure class="gallery__wrap">
-    <button class="gallery__item" type="button" data-index="${i}" aria-label="查看大图：${photo.cap}">
-      <img src="${photo.src}" alt="${photo.alt}" loading="lazy" width="1280" height="1600">
+    <button class="gallery__item" type="button" data-index="${i}" aria-label="${tr("查看大图：{cap}", { cap: tr(photo.cap) })}">
+      <img src="${photo.src}" alt="${tr(photo.alt)}" loading="lazy" width="1280" height="1600">
       <span class="zoom-hint" aria-hidden="true">🔍</span>
-      <figcaption>${photo.cap}</figcaption>
+      <figcaption>${tr(photo.cap)}</figcaption>
     </button>
-  </figure>`;
+  </figure>`).join("");
 }
-
-galleryGrid.innerHTML = PHOTOS.map(galleryItem).join("");
 
 /* ---------- 照片灯箱 ---------- */
 const modal = $("#photoModal");
@@ -46,8 +199,8 @@ function showPhoto(i) {
   current = (i + PHOTOS.length) % PHOTOS.length;
   const p = PHOTOS[current];
   lightboxImg.src = p.src;
-  lightboxImg.alt = p.alt;
-  lightboxCaption.textContent = p.cap;
+  lightboxImg.alt = tr(p.alt);
+  lightboxCaption.textContent = tr(p.cap);
   lightboxCounter.textContent = `${current + 1} / ${PHOTOS.length}`;
 }
 
@@ -124,21 +277,31 @@ breedBtns.forEach((btn) => {
 /* ---------- 病症速查筛选 ---------- */
 const healthBtns = $$(".filter:not(.filter--breed) .filter__btn[data-health-filter]");
 const healthCount = $("#healthCount");
+let healthFilter = "all";
+
+function updateHealthCount() {
+  const visible = $$("#healthGrid .cond-card:not(.is-hidden)").length;
+  if (healthFilter === "all") {
+    healthCount.textContent = tr("共 {n} 类常见病症", { n: visible });
+    return;
+  }
+  const btn = healthBtns.find((b) => b.dataset.healthFilter === healthFilter);
+  const name = btn ? tr(btn.textContent.trim()) : "";
+  healthCount.textContent = tr("「{name}」相关病症：{n} 种", { name, n: visible });
+}
+
 healthBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
+    healthFilter = btn.dataset.healthFilter;
     healthBtns.forEach((b) => {
       b.classList.toggle("is-active", b === btn);
       b.setAttribute("aria-selected", String(b === btn));
     });
-    let visible = 0;
     $$("#healthGrid .cond-card").forEach((c) => {
-      const show = btn.dataset.healthFilter === "all" || c.dataset.cat === btn.dataset.healthFilter;
+      const show = healthFilter === "all" || c.dataset.cat === healthFilter;
       c.classList.toggle("is-hidden", !show);
-      if (show) visible++;
     });
-    healthCount.textContent = btn.dataset.healthFilter === "all"
-      ? `共 ${visible} 类常见病症`
-      : `「${btn.textContent.trim()}」相关病症：${visible} 种`;
+    updateHealthCount();
   });
 });
 
@@ -155,7 +318,7 @@ function stageOf(catAge) {
 function updateAge() {
   const a = parseFloat(ageInput.value);
   if (isNaN(a) || a < 0) {
-    ageResult.textContent = "请输入有效年龄";
+    ageResult.textContent = tr("请输入有效年龄");
     return;
   }
   const clamped = Math.min(a, 30);
@@ -163,10 +326,9 @@ function updateAge() {
   if (clamped <= 1) human = Math.round(clamped * 15);
   else if (clamped <= 2) human = Math.round(15 + (clamped - 1) * 9);
   else human = Math.round(24 + (clamped - 2) * 4);
-  ageResult.textContent = `约等于人类 ${human} 岁 · ${stageOf(clamped)}`;
+  ageResult.textContent = tr("约等于人类 {age} 岁 · {stage}", { age: human, stage: tr(stageOf(clamped)) });
 }
 ageInput.addEventListener("input", updateAge);
-updateAge();
 
 /* ---------- 保护流浪动物：领养自测清单 ---------- */
 const checkItems = $$("[data-checklist] input[type='checkbox']");
@@ -178,11 +340,10 @@ function updateChecklist() {
   checkCount.textContent = `${n} / ${checkItems.length}`;
   checkFill.style.width = `${(n / checkItems.length) * 100}%`;
   checkMsg.textContent = n === checkItems.length
-    ? "全部满足的话，可以去正规救助组织或送养平台看看了。"
-    : `已确认 ${n} 项，还有 ${checkItems.length - n} 项待考虑——想清楚再接它回家，对彼此都好。`;
+    ? tr("全部满足的话，可以去正规救助组织或送养平台看看了。")
+    : tr("已确认 {n} 项，还有 {left} 项待考虑——想清楚再接它回家，对彼此都好。", { n, left: checkItems.length - n });
 }
 checkItems.forEach((c) => c.addEventListener("change", updateChecklist));
-updateChecklist();
 
 /* ---------- 助力点赞 & 访问统计（Abacus 公开计数服务，仅记录次数） ---------- */
 const ABACUS = "https://abacus.jasoncameron.dev";
@@ -204,16 +365,25 @@ async function abacusGet(key) {
 const supportBtn = $("#supportBtn");
 const supportCountEl = $("#supportCount");
 const supportMsg = $("#supportMsg");
+const supportState = { value: null, msg: null };
 let supportBusy = false;
+
+function renderSupport() {
+  supportCountEl.innerHTML = supportState.value == null
+    ? tr("累计助力：<strong>--</strong> 次")
+    : tr("累计助力：<strong>{n}</strong> 次", { n: supportState.value });
+  supportMsg.textContent = supportState.msg ? tr(supportState.msg.key, supportState.msg.params) : "";
+}
 
 async function loadSupport() {
   try {
-    const v = await abacusGet("support");
-    supportCountEl.innerHTML = `累计助力：<strong>${v}</strong> 次`;
+    supportState.value = await abacusGet("support");
+    supportState.msg = null;
   } catch {
-    supportCountEl.innerHTML = `累计助力：<strong>--</strong> 次`;
-    supportMsg.textContent = "计数服务暂时无法连接。";
+    supportState.value = null;
+    supportState.msg = { key: "计数服务暂时无法连接。" };
   }
+  renderSupport();
 }
 
 supportBtn.addEventListener("click", async () => {
@@ -221,18 +391,17 @@ supportBtn.addEventListener("click", async () => {
   supportBusy = true;
   supportBtn.classList.add("is-clicked");
   try {
-    const v = await abacusHit("support");
-    supportCountEl.innerHTML = `累计助力：<strong>${v}</strong> 次`;
-    supportMsg.textContent = "助力成功，感谢支持。";
+    supportState.value = await abacusHit("support");
+    supportState.msg = { key: "助力成功，感谢支持。" };
     localStorage.setItem("maobaoli-support", "1");
   } catch {
-    supportMsg.textContent = "计数服务暂时无法连接，请稍后再试。";
+    supportState.msg = { key: "计数服务暂时无法连接，请稍后再试。" };
   } finally {
+    renderSupport();
     setTimeout(() => supportBtn.classList.remove("is-clicked"), 450);
     supportBusy = false;
   }
 });
-loadSupport();
 
 /* 访问统计：PV 每次加载 +1，UV 按设备标记只 +1 一次 */
 async function loadSiteStats() {
@@ -254,7 +423,6 @@ async function loadSiteStats() {
     uvEl.textContent = "--";
   }
 }
-loadSiteStats();
 
 $("#lightboxClose").addEventListener("click", () => modal.close());
 $("#lightboxPrev").addEventListener("click", () => showPhoto(current - 1));
@@ -274,15 +442,19 @@ document.addEventListener("keydown", (e) => {
 /* ---------- 导航：移动端菜单 ---------- */
 const navToggle = $("#navToggle");
 const navLinks = $("#navLinks");
-navToggle.addEventListener("click", () => {
-  const open = navLinks.classList.toggle("open");
+function syncNavToggle() {
+  const open = navLinks.classList.contains("open");
   navToggle.setAttribute("aria-expanded", String(open));
-  navToggle.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+  navToggle.setAttribute("aria-label", tr(open ? "关闭菜单" : "打开菜单"));
+}
+navToggle.addEventListener("click", () => {
+  navLinks.classList.toggle("open");
+  syncNavToggle();
 });
 navLinks.addEventListener("click", (e) => {
   if (e.target.tagName === "A") {
     navLinks.classList.remove("open");
-    navToggle.setAttribute("aria-expanded", "false");
+    syncNavToggle();
   }
 });
 
@@ -337,3 +509,18 @@ window.addEventListener(
   { passive: true }
 );
 toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* ---------- 初始化 ---------- */
+loadSupport();
+loadSiteStats();
+updateAge();
+updateChecklist();
+updateHealthCount();
+
+(async () => {
+  const want = pickLang();
+  if (want && want.code !== "zh") {
+    try { await loadLang(want.code); } catch (e) { LANG = null; }
+  }
+  applyLang();
+})();
