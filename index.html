@@ -9,6 +9,11 @@
   <title>猫暴力 · 养猫日常 · 猫咪百科与流浪动物保护</title>
   <link rel="canonical" href="https://blackjaxx.github.io/maobaoli/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="猫暴力">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="猫暴力">
   <meta property="og:title" content="猫暴力 · 养猫日常 · 猫咪百科与流浪动物保护">
@@ -25,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=20261219-1">
+  <link rel="stylesheet" href="css/style.css?v=20261219-3">
 </head>
 <body>
 
@@ -287,6 +292,10 @@
         </button>
       </div>
 
+      <h3 class="wiki__sub reveal">猫语小测试</h3>
+      <p class="wiki__sub-lead reveal">从 8 个常见信号里随机抽 6 题，看看你能读懂几个。</p>
+      <div class="quiz reveal" id="catQuiz" aria-live="polite"></div>
+
       <h3 class="wiki__sub reveal">猫年龄换算器</h3>
       <p class="wiki__sub-lead reveal">猫咪生长速度与人类不同。输入它的年龄，看看大致对应人类的哪个阶段。</p>
       <div class="age-calc reveal">
@@ -381,6 +390,10 @@
           <ul class="breed__tags"><li>无毛特殊护理</li><li>活泼亲人</li></ul>
         </article>
       </div>
+
+      <h3 class="wiki__sub reveal">我适合养什么猫？</h3>
+      <p class="wiki__sub-lead reveal">4 道小题，按你的生活节奏和偏好，从 8 个常见品种里推荐一个。</p>
+      <div class="quiz reveal" id="breedQuiz" aria-live="polite"></div>
 
       <h3 class="wiki__sub reveal">认识猫咪的重大疾病</h3>
       <p class="wiki__sub-lead reveal">这些疾病都无法在家自诊自治——定期体检（血检、尿检、超声）是发现它们唯一可靠的途径。以下内容仅作认识参考。</p>
@@ -484,6 +497,10 @@
           <li><label><input type="checkbox"><span>搬家、结婚、生子等变化发生时，它仍在我的计划里</span></label></li>
         </ul>
         <p class="checklist__msg" id="checkMsg">勾选你能做到的选项，看看是否准备好了。</p>
+        <div class="checklist__actions">
+          <button class="btn btn--primary btn--sm" id="checkShare" type="button">生成准备度卡片</button>
+        </div>
+        <p class="checklist__hint" id="checkShareMsg" aria-live="polite"></p>
       </div>
 
       <div class="support reveal" id="supportBox">
@@ -795,6 +812,6 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M12 19V6m0 0-6 6m6-6 6 6"/></svg>
 </button>
 
-<script src="js/main.js?v=20261219-1"></script>
+<script src="js/main.js?v=20261219-3"></script>
 </body>
 </html>

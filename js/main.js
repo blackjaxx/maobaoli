@@ -138,6 +138,8 @@ function applyLang() {
   updateAge();
   renderCalendar();
   renderFoods();
+  renderQuiz();
+  renderBreedQuiz();
   updateHealthCount();
   updateChecklist();
   renderSupport();
@@ -587,6 +589,378 @@ $$(".filter--food .filter__btn").forEach((btn) => {
   });
 });
 
+/* ---------- 百科：猫语小测试 ---------- */
+const QUIZ_SIGNALS = [
+  { emoji: "🧭", sign: "尾巴竖直朝天", short: "放松友好，心情不错" },
+  { emoji: "⚡", sign: "尾巴快速甩动", short: "烦躁不耐烦，别打扰" },
+  { emoji: "💥", sign: "炸毛弓背", short: "受惊防御，需要空间" },
+  { emoji: "✈️", sign: "飞机耳", short: "紧张恐惧，准备防御" },
+  { emoji: "😌", sign: "缓慢眨眼", short: "放松信任，可以回应" },
+  { emoji: "🌀", sign: "露出肚皮", short: "信任，但不一定让摸" },
+  { emoji: "〰️", sign: "呼噜声", short: "舒适满足，也可能自我安抚" },
+  { emoji: "😤", sign: "哈气低吼", short: "明确警告，请保持距离" },
+];
+
+const quizEl = $("#catQuiz");
+let quizState = null;
+let quizShareTimer = null;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function newCatQuiz() {
+  const items = shuffle(QUIZ_SIGNALS).slice(0, 6).map((sig) => {
+    const others = shuffle(QUIZ_SIGNALS.filter((x) => x !== sig)).slice(0, 3);
+    return { sig, options: shuffle([sig, ...others]) };
+  });
+  quizState = { items, idx: 0, score: 0, picked: null, done: false };
+}
+
+function quizLevel(score, total) {
+  if (score === total) return { title: "猫语十级 🏆", desc: "全对！你是猫肚子里的蛔虫，铲屎官里的优等生。" };
+  if (score >= total - 2) return { title: "资深铲屎官 😺", desc: "大部分信号都读懂了，日常相处基本不会踩雷。" };
+  if (score >= 2) return { title: "见习铲屎官 🐾", desc: "已经入门，多观察多对照，很快就能升级。" };
+  return { title: "还需要多观察 👀", desc: "猫的肢体语言很细，翻回上面的猫语速查再学一遍吧。" };
+}
+
+function renderQuiz() {
+  if (!quizState) newCatQuiz();
+  if (quizState.done) {
+    const lv = quizLevel(quizState.score, quizState.items.length);
+    quizEl.innerHTML = `
+      <div class="quiz__result">
+        <p class="quiz__eyebrow">${tr("猫语小测试 · 成绩")}</p>
+        <p class="quiz__score">${quizState.score} / ${quizState.items.length}</p>
+        <h4>${tr(lv.title)}</h4>
+        <p>${tr(lv.desc)}</p>
+        <div class="quiz__actions">
+          <button class="btn btn--primary btn--sm" type="button" data-quiz="retry">${tr("再测一次")}</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-quiz="share">${tr("生成成绩卡片")}</button>
+        </div>
+        <p class="quiz__msg" id="quizMsg" aria-live="polite"></p>
+      </div>`;
+    return;
+  }
+  const item = quizState.items[quizState.idx];
+  const total = quizState.items.length;
+  const answered = quizState.picked != null;
+  const correctIdx = item.options.indexOf(item.sig);
+  const optsHtml = item.options.map((o, i) => {
+    let cls = "quiz__opt";
+    if (answered) {
+      if (i === correctIdx) cls += " is-correct";
+      else if (i === quizState.picked) cls += " is-wrong";
+    }
+    return `<button class="${cls}" type="button" data-quiz-opt="${i}"${answered ? " disabled" : ""}>${tr(o.short)}</button>`;
+  }).join("");
+  const fb = answered
+    ? (quizState.picked === correctIdx
+      ? `<p class="quiz__feedback is-ok">${tr("答对了！")}</p>`
+      : `<p class="quiz__feedback is-no">${tr("正确答案：{answer}", { answer: tr(item.sig.short) })}</p>`)
+    : "";
+  quizEl.innerHTML = `
+    <div class="quiz__head">
+      <span class="quiz__progress">${tr("第 {i} / {n} 题", { i: quizState.idx + 1, n: total })}</span>
+      <span class="quiz__score-mini">${tr("已答对 {s} 题", { s: quizState.score })}</span>
+    </div>
+    <p class="quiz__q"><span class="quiz__emoji" aria-hidden="true">${item.sig.emoji}</span>${tr("{sign} 通常表示什么？", { sign: tr(item.sig.sign) })}</p>
+    <div class="quiz__options">${optsHtml}</div>
+    ${fb}`;
+}
+
+quizEl.addEventListener("click", (e) => {
+  const opt = e.target.closest("[data-quiz-opt]");
+  if (opt && quizState && !quizState.done && quizState.picked == null) {
+    const item = quizState.items[quizState.idx];
+    quizState.picked = Number(opt.dataset.quizOpt);
+    if (quizState.picked === item.options.indexOf(item.sig)) quizState.score++;
+    renderQuiz();
+    setTimeout(() => {
+      if (!quizState || quizState.picked == null || quizState.done) return;
+      if (quizState.idx < quizState.items.length - 1) {
+        quizState.idx++;
+        quizState.picked = null;
+        renderQuiz();
+      } else {
+        quizState.done = true;
+        renderQuiz();
+      }
+    }, 1100);
+    return;
+  }
+  const btn = e.target.closest("[data-quiz]");
+  if (!btn) return;
+  if (btn.dataset.quiz === "retry") { newCatQuiz(); renderQuiz(); }
+  if (btn.dataset.quiz === "share") shareQuizCard();
+});
+
+async function shareQuizCard() {
+  if (!quizState || !quizState.done) return;
+  const lv = quizLevel(quizState.score, quizState.items.length);
+  await shareCard({
+    eyebrow: tr("猫语小测试"),
+    big: `${quizState.score} / ${quizState.items.length}`,
+    title: tr(lv.title),
+    desc: tr(lv.desc),
+    brand: tr("猫暴力 · 养猫日常"),
+    url: "blackjaxx.github.io/maobaoli",
+  });
+  const msg = $("#quizMsg");
+  if (msg) {
+    msg.textContent = tr("已生成卡片图片，保存后即可分享。");
+    clearTimeout(quizShareTimer);
+    quizShareTimer = setTimeout(() => { const m = $("#quizMsg"); if (m) m.textContent = ""; }, 6000);
+  }
+}
+
+/* ---------- 百科：我适合养什么猫？ ---------- */
+const BREED_QUIZ = {
+  questions: [
+    {
+      q: "你每天能陪猫玩多久？",
+      options: [
+        { label: "很多，想要个黏人的玩伴", s: { active: 2, friendly: 1 } },
+        { label: "适中，希望它安静一点", s: { calm: 2 } },
+      ],
+    },
+    {
+      q: "你能接受掉毛和日常打理吗？",
+      options: [
+        { label: "短毛省心最好", s: { short: 2 } },
+        { label: "长毛也没问题，愿意每天梳", s: { longhair: 2 } },
+      ],
+    },
+    {
+      q: "你是第一次养猫吗？",
+      options: [
+        { label: "第一次，想养个省心的", s: { easy: 2 } },
+        { label: "有经验，想挑战特别一点的", s: { special: 2 } },
+      ],
+    },
+    {
+      q: "下面哪种最像你想要的猫？",
+      options: [
+        { label: "皮实好养、领养常见", s: { b: "中华田园猫" } },
+        { label: "圆脸省心的新手猫", s: { b: "美国短毛猫" } },
+        { label: "话痨爱互动的开心果", s: { b: "暹罗猫" } },
+        { label: "想试试特别的无毛猫", s: { b: "斯芬克斯猫" } },
+      ],
+    },
+  ],
+  breeds: [
+    { name: "美国短毛猫", desc: "体格结实，性格随和，对环境适应力强。", tags: ["friendly", "active"], labels: ["短毛好打理", "活泼亲人"], easy: 2, special: 0 },
+    { name: "英国短毛猫", desc: "圆脸敦实，温和安静，独立不粘人。", tags: ["calm", "friendly"], labels: ["短毛好打理", "安静独立"], easy: 2, special: 0 },
+    { name: "中华田园猫", desc: "聪明健康，适应力强，狸花、橘猫、三花、奶牛都很常见。", tags: ["friendly", "active"], labels: ["领养常见", "适应力强"], easy: 2, special: 0 },
+    { name: "布偶猫", desc: "性格温顺，对人依恋较强，长毛需要定期梳理。", tags: ["friendly", "calm", "longhair"], labels: ["长毛需打理", "亲人粘人"], easy: 1, special: 0 },
+    { name: "暹罗猫", desc: "精力旺盛，叫声频繁，对主人互动需求很高。", tags: ["active", "friendly"], labels: ["短毛好打理", "活泼亲人"], easy: 0, special: 0 },
+    { name: "缅因猫", desc: "体型大而性格温和，对运动量和活动空间要求较高。", tags: ["calm", "friendly", "longhair"], labels: ["长毛需打理", "体型较大"], easy: 1, special: 1 },
+    { name: "波斯猫", desc: "安静优雅，扁脸需要每日清洁眼周，长毛需梳理。", tags: ["calm", "longhair"], labels: ["长毛需打理", "安静独立"], easy: 0, special: 1 },
+    { name: "斯芬克斯猫", desc: "几乎无毛，怕冷怕晒，皮肤需要定期擦拭护理。", tags: ["active", "friendly"], labels: ["无毛特殊护理", "活泼亲人"], easy: 0, special: 2 },
+  ],
+};
+
+const breedQuizEl = $("#breedQuiz");
+let breedState = null;
+
+function newBreedQuiz() {
+  breedState = { idx: 0, ans: {}, result: null, done: false };
+}
+
+function pickBreed(ans) {
+  let best = null;
+  let bestScore = -1;
+  BREED_QUIZ.breeds.forEach((b) => {
+    let sc = 0;
+    ["active", "calm", "friendly", "longhair"].forEach((d) => { if (b.tags.includes(d)) sc += ans[d] || 0; });
+    if (!b.tags.includes("longhair")) sc += ans.short || 0;
+    sc += (b.easy || 0) * (ans.easy || 0) + (b.special || 0) * (ans.special || 0);
+    if (ans.b === b.name) sc += 4;
+    if (sc > bestScore) { bestScore = sc; best = b; }
+  });
+  return best;
+}
+
+function renderBreedQuiz() {
+  if (!breedState) newBreedQuiz();
+  if (breedState.done) {
+    const b = breedState.result;
+    breedQuizEl.innerHTML = `
+      <div class="quiz__result">
+        <p class="quiz__eyebrow">${tr("最适合你的可能是")}</p>
+        <h4 class="quiz__breed">${tr(b.name)}</h4>
+        <p>${tr(b.desc)}</p>
+        <ul class="breed__tags">${b.labels.map((l) => `<li>${tr(l)}</li>`).join("")}</ul>
+        <div class="quiz__actions">
+          <button class="btn btn--primary btn--sm" type="button" data-breed-quiz="retry">${tr("再测一次")}</button>
+          <a class="btn btn--ghost btn--sm" href="#breedGrid">${tr("看看品种图鉴")}</a>
+        </div>
+      </div>`;
+    return;
+  }
+  const q = BREED_QUIZ.questions[breedState.idx];
+  const total = BREED_QUIZ.questions.length;
+  breedQuizEl.innerHTML = `
+    <div class="quiz__head">
+      <span class="quiz__progress">${tr("第 {i} / {n} 题", { i: breedState.idx + 1, n: total })}</span>
+    </div>
+    <p class="quiz__q">${tr(q.q)}</p>
+    <div class="quiz__options">${q.options.map((o, i) => `<button class="quiz__opt" type="button" data-breed-opt="${i}">${tr(o.label)}</button>`).join("")}</div>`;
+}
+
+breedQuizEl.addEventListener("click", (e) => {
+  const opt = e.target.closest("[data-breed-opt]");
+  if (opt && breedState && !breedState.done) {
+    const q = BREED_QUIZ.questions[breedState.idx];
+    const chosen = q.options[Number(opt.dataset.breedOpt)];
+    Object.keys(chosen.s).forEach((k) => {
+      if (k === "b") breedState.ans.b = chosen.s[k];
+      else breedState.ans[k] = (breedState.ans[k] || 0) + chosen.s[k];
+    });
+    breedState.idx++;
+    if (breedState.idx >= BREED_QUIZ.questions.length) {
+      breedState.result = pickBreed(breedState.ans);
+      breedState.done = true;
+    }
+    renderBreedQuiz();
+    return;
+  }
+  const retry = e.target.closest('[data-breed-quiz="retry"]');
+  if (retry) { newBreedQuiz(); renderBreedQuiz(); }
+});
+
+/* ---------- 分享卡片（Canvas 生成 PNG） ---------- */
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("image load failed"));
+    img.src = src;
+  });
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function wrapLines(ctx, text, maxW) {
+  const str = String(text);
+  const isCJK = /[\u4e00-\u9fff]/.test(str);
+  const tokens = isCJK ? str.split("") : str.split(/\s+/);
+  const sep = isCJK ? "" : " ";
+  const lines = [];
+  let line = "";
+  tokens.forEach((t) => {
+    const test = line ? line + sep + t : t;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = t; }
+    else line = test;
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+
+async function buildShareCard(data) {
+  const W = 1080, H = 1350;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const sans = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+  const serif = '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif';
+
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#FFF9F2");
+  g.addColorStop(0.55, "#FFF3E6");
+  g.addColorStop(1, "#FCE8D8");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "rgba(252,232,216,0.85)";
+  ctx.beginPath();
+  ctx.arc(110, 120, 230, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(250,222,192,0.5)";
+  ctx.beginPath();
+  ctx.arc(980, 1200, 300, 0, Math.PI * 2);
+  ctx.fill();
+
+  try {
+    const img = await loadImage("assets/cat/webp/photo-6-portrait-480.webp");
+    ctx.save();
+    roundRect(ctx, 706, 196, 300, 404, 36);
+    ctx.clip();
+    const ratio = 300 / 404;
+    const ir = img.width / img.height;
+    let sw = img.width, sh = img.height, sx = 0, sy = 0;
+    if (ir > ratio) { sw = img.height * ratio; sx = (img.width - sw) / 2; } else { sh = img.width / ratio; sy = (img.height - sh) / 2; }
+    ctx.drawImage(img, sx, sy, sw, sh, 706, 196, 300, 404);
+    ctx.restore();
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#FFFFFF";
+    roundRect(ctx, 706, 196, 300, 404, 36);
+    ctx.stroke();
+  } catch (e) {}
+
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#8C5A3C";
+  ctx.font = `600 34px ${sans}`;
+  ctx.fillText("🐾 " + data.brand, 84, 108);
+
+  ctx.fillStyle = "#B4551F";
+  ctx.font = `700 38px ${sans}`;
+  ctx.fillText(data.eyebrow, 84, 430);
+
+  ctx.fillStyle = "#D96C2C";
+  ctx.font = `900 186px ${serif}`;
+  ctx.fillText(data.big, 76, 650);
+
+  ctx.fillStyle = "#4A382B";
+  ctx.font = `900 74px ${serif}`;
+  wrapLines(ctx, data.title, 620).slice(0, 2).forEach((line, i) => ctx.fillText(line, 84, 820 + i * 88));
+
+  ctx.fillStyle = "#5A4A3F";
+  ctx.font = `500 40px ${sans}`;
+  wrapLines(ctx, data.desc, 900).slice(0, 3).forEach((line, i) => ctx.fillText(line, 84, 1010 + i * 60));
+
+  ctx.fillStyle = "#B4551F";
+  ctx.font = `700 34px ${sans}`;
+  ctx.fillText(data.url, 84, 1274);
+
+  return canvas;
+}
+
+async function shareCard(data) {
+  const canvas = await buildShareCard(data);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+  if (!blob) return;
+  const file = new File([blob], "maobaoli-card.jpg", { type: "image/jpeg" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: data.title });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "maobaoli-card.jpg";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 /* ---------- 保护流浪动物：领养自测清单 ---------- */
 const checkItems = $$("[data-checklist] input[type='checkbox']");
 const checkCount = $("#checkCount");
@@ -601,6 +975,22 @@ function updateChecklist() {
     : tr("已确认 {n} 项，还有 {left} 项待考虑——想清楚再接它回家，对彼此都好。", { n, left: checkItems.length - n });
 }
 checkItems.forEach((c) => c.addEventListener("change", updateChecklist));
+
+const checkShare = $("#checkShare");
+const checkShareMsg = $("#checkShareMsg");
+let checkShareTimer = null;
+checkShare.addEventListener("click", async () => {
+  const n = checkItems.filter((c) => c.checked).length;
+  const total = checkItems.length;
+  const left = total - n;
+  const data = n === total
+    ? { eyebrow: tr("领养前自测"), big: `${n} / ${total}`, title: tr("全部满足，准备好了 🏠"), desc: tr("可以去正规救助组织或送养平台看看了。") }
+    : { eyebrow: tr("领养前自测"), big: `${n} / ${total}`, title: tr("还有 {left} 项待考虑", { left }), desc: tr("想清楚再接它回家，对彼此都好。") };
+  await shareCard({ ...data, brand: tr("猫暴力 · 养猫日常"), url: "blackjaxx.github.io/maobaoli" });
+  checkShareMsg.textContent = tr("已生成卡片图片，保存后即可分享。");
+  clearTimeout(checkShareTimer);
+  checkShareTimer = setTimeout(() => { checkShareMsg.textContent = ""; }, 6000);
+});
 
 /* ---------- 助力点赞 & 访问统计（Abacus 公开计数服务，仅记录次数） ---------- */
 const ABACUS = "https://abacus.jasoncameron.dev";
@@ -769,6 +1159,8 @@ toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smoot
 
 /* ---------- 初始化 ---------- */
 if (!calBirth.value) calBirth.value = fmtDate(addYears(startOfToday(), -4));
+newCatQuiz();
+newBreedQuiz();
 loadSupport();
 loadSiteStats();
 updateAge();
@@ -782,3 +1174,10 @@ updateHealthCount();
   }
   applyLang();
 })();
+
+/* ---------- PWA：Service Worker ---------- */
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}

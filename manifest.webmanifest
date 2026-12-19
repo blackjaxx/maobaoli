@@ -1,0 +1,15 @@
+{
+  "name": "猫暴力 · 养猫日常",
+  "short_name": "猫暴力",
+  "description": "「猫暴力」是一只 4 岁的调皮美短虎斑：日常照片、猫咪百科、养猫日历、危险食物速查与流浪动物保护科普。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF9F2",
+  "theme_color": "#FFF9F2",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

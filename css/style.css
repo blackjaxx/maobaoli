@@ -672,6 +672,46 @@ button { font-family: inherit; cursor: pointer; }
 .step__body h3 { font-size: 1.08rem; margin-bottom: 6px; }
 .step__body p { font-size: 0.94rem; color: var(--text); }
 
+/* ---------- 趣味测验（猫语小测试 / 品种匹配） ---------- */
+.quiz {
+  background: var(--paper); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 28px 32px; max-width: 720px; margin: 0 auto;
+}
+.quiz__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.quiz__progress, .quiz__score-mini { font-size: 0.82rem; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+.quiz__score-mini { color: var(--orange-deep); }
+.quiz__q { font-family: var(--font-serif); font-size: clamp(1.15rem, 2.4vw, 1.4rem); font-weight: 700; color: var(--heading); line-height: 1.5; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.quiz__emoji { font-size: 1.6em; line-height: 1; }
+.quiz__options { display: grid; gap: 10px; }
+.quiz__opt {
+  display: block; width: 100%; text-align: left;
+  background: var(--cream); border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 14px 18px; font-size: 0.96rem; font-weight: 600; color: var(--text);
+  min-height: 48px; transition: border-color 0.2s, background 0.2s, transform 0.15s, color 0.2s;
+}
+.quiz__opt:hover:not(:disabled) { border-color: var(--orange); color: var(--orange-deep); background: var(--orange-light); transform: translateY(-1px); }
+.quiz__opt:disabled { cursor: default; }
+.quiz__opt.is-correct { border-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 700; }
+.quiz__opt.is-wrong { border-color: #C0392B; background: #FDF0EE; color: #A33B2F; }
+.quiz__feedback { margin-top: 16px; font-size: 0.92rem; font-weight: 700; }
+.quiz__feedback.is-ok { color: var(--green); }
+.quiz__feedback.is-no { color: #A33B2F; }
+.quiz__result { text-align: center; padding: 8px 0 4px; }
+.quiz__eyebrow { font-size: 0.85rem; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; }
+.quiz__score { font-family: var(--font-serif); font-weight: 900; font-size: clamp(2.8rem, 8vw, 4rem); line-height: 1.1; color: var(--orange); margin: 10px 0 6px; }
+.quiz__result h4 { font-size: 1.5rem; margin: 6px 0 10px; }
+.quiz__result .quiz__breed { font-size: clamp(1.9rem, 4.6vw, 2.5rem); color: var(--orange-deep); margin: 12px 0 10px; }
+.quiz__result > p { font-size: 0.95rem; color: var(--text); max-width: 46ch; margin: 0 auto; }
+.quiz__result .breed__tags { justify-content: center; }
+.quiz__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.quiz__msg { margin-top: 14px; font-size: 0.86rem; color: var(--green); font-weight: 600; min-height: 0; }
+.quiz__msg:empty { display: none; }
+
+/* 领养清单：准备度卡片按钮 */
+.checklist__actions { display: flex; justify-content: center; margin-top: 18px; }
+.checklist__hint { margin-top: 10px; text-align: center; font-size: 0.86rem; color: var(--green); font-weight: 600; min-height: 0; }
+.checklist__hint:empty { display: none; }
+
 /* ---------- 病症速查 ---------- */
 .cond-card h3 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 1.1rem; }
 .cond-tag {
@@ -871,6 +911,7 @@ button { font-family: inherit; cursor: pointer; }
   .age-calc__result { margin-left: 0; }
   .wiki__sub { margin-top: 56px; }
   .care-cal { padding: 22px 18px; }
+  .quiz { padding: 22px 18px; }
   .care-cal__export { margin-left: 0; }
   .cal-item { flex-direction: column; gap: 4px; }
   .cal-item__date { width: auto; }

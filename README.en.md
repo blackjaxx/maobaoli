@@ -37,8 +37,10 @@ python3 -m http.server 8000
 - **Chinese / English**: one-click 中文 / EN switch in the top-right corner; the English pack loads on demand. Share `?lang=en` to open the English page directly; your choice is remembered in the browser
 - **My Cat**: profile table, short bio, hobby tags and selected moments
 - **Gallery**: 8 everyday photos with a lightbox — prev/next buttons, ←/→ keys, Esc or click-outside to close; each photo ships as two WebP sizes (480w / original) loaded responsively
-- **Cat Wiki**: 21 fact cards (senses & body / nutrition & diet / behaviour & habits / fun facts), a cat body-language quick reference (8 common signals), a cat age converter, a **cat care calendar** (enter a birthday to build a vaccine / deworming / neutering / check-up schedule and export it as `.ics`), a **dangerous foods quick check** (30 foods, searchable and filterable by never / caution / safe), 8 popular breeds (filter by trait) and 6 major feline diseases
-- **Stray Cats**: the problem and its causes, six things you can do, a five-step guide to helping a stray, a before-you-adopt checklist with a progress bar, and a "Light a heart" support button
+- **Cat Wiki**: 21 fact cards (senses & body / nutrition & diet / behaviour & habits / fun facts), a cat body-language quick reference (8 common signals), a **cat body-language quiz** (6 random questions with a score), a cat age converter, a **cat care calendar** (enter a birthday to build a vaccine / deworming / neutering / check-up schedule and export it as `.ics`), a **dangerous foods quick check** (30 foods, searchable and filterable by never / caution / safe), 8 popular breeds (filter by trait), a **which-cat-suits-me quiz** (4 questions) and 6 major feline diseases
+- **Stray Cats**: the problem and its causes, six things you can do, a five-step guide to helping a stray, a before-you-adopt checklist with a progress bar (plus a shareable readiness card), and a "Light a heart" support button
+- **Share cards**: quiz results and adoption readiness can be turned into a 1080×1350 image drawn entirely on Canvas (uses the system share sheet on mobile when available)
+- **PWA**: ships a manifest and Service Worker — add it to your home screen and open the cached page offline
 - **Cat Tips**: six lessons from a first-time cat owner
 - **Health Guide**: 10 cards (9 common ailments + a home medicine kit), filterable by body area, each laid out as Spot it / At home / See a vet, plus a "go to the vet now" red-flag list
 - **FAQ**: six common questions in an accordion
@@ -64,8 +66,10 @@ maobaoli/
 ├── js/main.js          # photo data, language switching and all interactions
 ├── lang/en.js          # English pack (Chinese source text is the key)
 ├── tools/i18n-check.mjs # dependency-free i18n checker
+├── manifest.webmanifest / sw.js  # PWA: app manifest and offline cache
 ├── assets/
 │   ├── favicon.svg     # paw-print favicon
+│   ├── icon-192.png / icon-512.png  # PWA icons
 │   ├── cat/            # 8 photos starring Maobaoli (JPG fallback)
 │   └── cat/webp/       # the same 8 photos as WebP in two sizes: 480w + original width
 ├── .github/ISSUE_TEMPLATE/  # issue templates (content correction / feature request)
@@ -100,7 +104,7 @@ Visits and support clicks are counted with the free public [Abacus](https://abac
 
 ## Privacy
 
-A static single page: no backend, no build step, no data collection, no third-party analytics. There are only two kinds of external request: the Abacus counter (visits and cheers) and the same-site language pack `lang/en.js` loaded on demand when you switch language. Your language preference lives only in your own browser's `localStorage`.
+A static single page: no backend, no build step, no data collection, no third-party analytics. There are only two kinds of external request: the Abacus counter (visits and cheers) and the same-site language pack `lang/en.js` loaded on demand when you switch language. Your language preference lives only in your own browser's `localStorage`; the Service Worker caches same-origin static assets only, so the page opens offline.
 
 ## Feedback
 
