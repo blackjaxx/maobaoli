@@ -36,8 +36,8 @@ python3 -m http.server 8000
 
 - **Chinese / English**: one-click 中文 / EN switch in the top-right corner; the English pack loads on demand. Share `?lang=en` to open the English page directly; your choice is remembered in the browser
 - **My Cat**: profile table, short bio, hobby tags and selected moments
-- **Gallery**: 8 everyday photos with a lightbox — prev/next buttons, ←/→ keys, Esc or click-outside to close
-- **Cat Wiki**: 21 fact cards (senses & body / nutrition & diet / behaviour & habits / fun facts), a cat body-language quick reference (8 common signals), a cat age converter, 8 popular breeds (filter by trait) and 6 major feline diseases
+- **Gallery**: 8 everyday photos with a lightbox — prev/next buttons, ←/→ keys, Esc or click-outside to close; each photo ships as two WebP sizes (480w / original) loaded responsively
+- **Cat Wiki**: 21 fact cards (senses & body / nutrition & diet / behaviour & habits / fun facts), a cat body-language quick reference (8 common signals), a cat age converter, a **cat care calendar** (enter a birthday to build a vaccine / deworming / neutering / check-up schedule and export it as `.ics`), a **dangerous foods quick check** (30 foods, searchable and filterable by never / caution / safe), 8 popular breeds (filter by trait) and 6 major feline diseases
 - **Stray Cats**: the problem and its causes, six things you can do, a five-step guide to helping a stray, a before-you-adopt checklist with a progress bar, and a "Light a heart" support button
 - **Cat Tips**: six lessons from a first-time cat owner
 - **Health Guide**: 10 cards (9 common ailments + a home medicine kit), filterable by body area, each laid out as Spot it / At home / See a vet, plus a "go to the vet now" red-flag list
@@ -66,7 +66,8 @@ maobaoli/
 ├── tools/i18n-check.mjs # dependency-free i18n checker
 ├── assets/
 │   ├── favicon.svg     # paw-print favicon
-│   └── cat/            # 8 photos starring Maobaoli
+│   ├── cat/            # 8 photos starring Maobaoli (JPG fallback)
+│   └── cat/webp/       # the same 8 photos as WebP in two sizes: 480w + original width
 ├── .github/ISSUE_TEMPLATE/  # issue templates (content correction / feature request)
 ├── screenshot.jpg / screenshot-mobile.jpg / og.png
 ├── LICENSE
@@ -79,6 +80,7 @@ maobaoli/
 1. Drop new photos into `assets/cat/` (longest side ≤1600px recommended; on macOS use `sips -Z 1600 xxx.jpg`).
 2. Edit the `PHOTOS` array at the top of `js/main.js`: add or remove entries, or change `cap` (caption) and `alt` (accessibility text). The gallery and the selected moments in "My Cat" update automatically; remember to add the matching English entries in `lang/en.js`.
 3. The hero image and profile image are hard-wired to `photo-6-portrait.jpg` and `photo-8-lean.jpg` — replace those files (or the `<img src>` in `index.html`) to swap them.
+4. When adding a photo, also drop two WebP versions into `assets/cat/webp/`: `<name>-480.webp` and `<name>-<original-width>.webp` (e.g. `photo-9-new-480.webp`, `photo-9-new-1199.webp`), and add the `webp` and `w` fields in `PHOTOS`; `<picture>` loads WebP first with the JPG as fallback.
 
 ### Profile / copy
 - The profile table (name, sex, age, breed, origin, temperament), bio, tip cards, FAQ and footer copy all live in `index.html`. After editing Chinese copy, run `node tools/i18n-check.mjs` to see what the English pack is missing.

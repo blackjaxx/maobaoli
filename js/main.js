@@ -7,14 +7,14 @@
 
 /* ---------- 照片数据（可修改：图片放 assets/cat/，改这里即可同步） ---------- */
 const PHOTOS = [
-  { src: "assets/cat/photo-1-box.jpg",     cap: "在纸箱里仰面休息",       alt: "猫暴力四脚朝天躺在纸箱里" },
-  { src: "assets/cat/photo-2-walk.jpg",    cap: "戴牵引绳在户外遛弯",     alt: "猫暴力戴着牵引绳在草地边行走" },
-  { src: "assets/cat/photo-3-laptop.jpg",  cap: "蹲在笔记本后面看屏幕",   alt: "猫暴力从笔记本电脑后面探头看" },
-  { src: "assets/cat/photo-4-selfie.jpg",  cap: "从猫窝里伸爪够向镜头",   alt: "猫暴力从猫窝里伸爪子够向镜头" },
-  { src: "assets/cat/photo-5-grumpy.jpg",  cap: "眯眼的不耐烦表情",       alt: "猫暴力眯着眼睛一脸不高兴" },
-  { src: "assets/cat/photo-6-portrait.jpg", cap: "戴毛球项圈的坐姿",      alt: "猫暴力戴着彩色毛球项圈端坐看镜头" },
-  { src: "assets/cat/photo-7-yawn.jpg",    cap: "打哈欠的瞬间",           alt: "猫暴力张大嘴巴打哈欠" },
-  { src: "assets/cat/photo-8-lean.jpg",    cap: "前爪交叠搭在窝边",       alt: "猫暴力前爪交叠搭在猫窝边缘" }
+  { src: "assets/cat/photo-1-box.jpg",     webp: "assets/cat/webp/photo-1-box",     w: 1199, cap: "在纸箱里仰面休息",       alt: "猫暴力四脚朝天躺在纸箱里" },
+  { src: "assets/cat/photo-2-walk.jpg",    webp: "assets/cat/webp/photo-2-walk",    w: 1199, cap: "戴牵引绳在户外遛弯",     alt: "猫暴力戴着牵引绳在草地边行走" },
+  { src: "assets/cat/photo-3-laptop.jpg",  webp: "assets/cat/webp/photo-3-laptop",  w: 1199, cap: "蹲在笔记本后面看屏幕",   alt: "猫暴力从笔记本电脑后面探头看" },
+  { src: "assets/cat/photo-4-selfie.jpg",  webp: "assets/cat/webp/photo-4-selfie",  w: 1199, cap: "从猫窝里伸爪够向镜头",   alt: "猫暴力从猫窝里伸爪子够向镜头" },
+  { src: "assets/cat/photo-5-grumpy.jpg",  webp: "assets/cat/webp/photo-5-grumpy",  w: 1199, cap: "眯眼的不耐烦表情",       alt: "猫暴力眯着眼睛一脸不高兴" },
+  { src: "assets/cat/photo-6-portrait.jpg", webp: "assets/cat/webp/photo-6-portrait", w: 899, cap: "戴毛球项圈的坐姿",      alt: "猫暴力戴着彩色毛球项圈端坐看镜头" },
+  { src: "assets/cat/photo-7-yawn.jpg",    webp: "assets/cat/webp/photo-7-yawn",    w: 899,  cap: "打哈欠的瞬间",           alt: "猫暴力张大嘴巴打哈欠" },
+  { src: "assets/cat/photo-8-lean.jpg",    webp: "assets/cat/webp/photo-8-lean",    w: 899,  cap: "前爪交叠搭在窝边",       alt: "猫暴力前爪交叠搭在猫窝边缘" }
 ];
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -136,6 +136,8 @@ function applyLang() {
   restoreDOM();
   renderGallery();
   updateAge();
+  renderCalendar();
+  renderFoods();
   updateHealthCount();
   updateChecklist();
   renderSupport();
@@ -181,7 +183,10 @@ function renderGallery() {
   galleryGrid.innerHTML = PHOTOS.map((photo, i) => `
   <figure class="gallery__wrap">
     <button class="gallery__item" type="button" data-index="${i}" aria-label="${tr("查看大图：{cap}", { cap: tr(photo.cap) })}">
-      <img src="${photo.src}" alt="${tr(photo.alt)}" loading="lazy" width="1280" height="1600">
+      <picture>
+        <source type="image/webp" srcset="${photo.webp}-480.webp 480w, ${photo.webp}-${photo.w}.webp ${photo.w}w" sizes="(max-width: 760px) 46vw, (max-width: 1080px) 30vw, 250px">
+        <img src="${photo.src}" alt="${tr(photo.alt)}" loading="lazy" decoding="async" width="1280" height="1600">
+      </picture>
       <span class="zoom-hint" aria-hidden="true">🔍</span>
       <figcaption>${tr(photo.cap)}</figcaption>
     </button>
@@ -198,7 +203,9 @@ let current = 0;
 function showPhoto(i) {
   current = (i + PHOTOS.length) % PHOTOS.length;
   const p = PHOTOS[current];
-  lightboxImg.src = p.src;
+  lightboxImg.srcset = `${p.webp}-480.webp 480w, ${p.webp}-${p.w}.webp ${p.w}w`;
+  lightboxImg.sizes = "(max-width: 600px) 96vw, 560px";
+  lightboxImg.src = `${p.webp}-${p.w}.webp`;
   lightboxImg.alt = tr(p.alt);
   lightboxCaption.textContent = tr(p.cap);
   lightboxCounter.textContent = `${current + 1} / ${PHOTOS.length}`;
@@ -329,6 +336,256 @@ function updateAge() {
   ageResult.textContent = tr("约等于人类 {age} 岁 · {stage}", { age: human, stage: tr(stageOf(clamped)) });
 }
 ageInput.addEventListener("input", updateAge);
+
+/* ---------- 百科：养猫日历 ---------- */
+const CAL = {
+  v1: { key: "第一针猫三联（FVRCP）", desc: "8 周龄起接种第一针，之后每 3–4 周一针，共 2–3 针", tag: "幼猫" },
+  v2: { key: "第二针猫三联", desc: "与第一针间隔 3–4 周", tag: "幼猫" },
+  v3: { key: "第三针猫三联 + 狂犬疫苗", desc: "16 周龄左右完成基础免疫；狂犬疫苗按当地规定接种", tag: "幼猫" },
+  neuter: { key: "绝育建议窗口", desc: "6–8 月龄是常见的绝育时间，术前请咨询兽医", tag: "里程碑" },
+  out: { key: "体外驱虫（每月一次）", desc: "跳蚤、蜱虫防护，按体重选药；之后每月一次", tag: "每月" },
+  inn: { key: "体内驱虫（每 3 个月）", desc: "按药品说明和是否外出调整，通常 1–3 个月一次", tag: "每季" },
+  annual: { key: "年度体检 + 疫苗加强", desc: "血检、尿检和猫三联加强；狂犬加强按当地规定", tag: "每年" },
+  senior: { key: "老年体检（每半年）", desc: "7 岁起建议每半年查一次血检、尿检，关注肾脏和心脏", tag: "老年" },
+};
+
+const calBirth = $("#calBirth");
+const calList = $("#calList");
+const calAge = $("#calAge");
+const calMsg = $("#calMsg");
+const calExport = $("#calExport");
+const DAY_MS = 86400000;
+let calMsgTimer = null;
+
+function fmtDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+function addMonths(d, n) { const r = new Date(d); r.setMonth(r.getMonth() + n); return r; }
+function addYears(d, n) { const r = new Date(d); r.setFullYear(r.getFullYear() + n); return r; }
+function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function parseDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return isNaN(d.getTime()) ? null : d;
+}
+function humanAgeOf(years) {
+  if (years <= 1) return Math.round(years * 15);
+  if (years <= 2) return Math.round(15 + (years - 1) * 9);
+  return Math.round(24 + (years - 2) * 4);
+}
+
+function buildCalendar(birth) {
+  const today = startOfToday();
+  const milestones = [
+    { ...CAL.v1, date: addDays(birth, 56), group: "milestone" },
+    { ...CAL.v2, date: addDays(birth, 84), group: "milestone" },
+    { ...CAL.v3, date: addDays(birth, 112), group: "milestone" },
+    { ...CAL.neuter, date: addMonths(birth, 6), group: "milestone" },
+  ];
+  const years = Math.max(0, (today - birth) / (365.25 * DAY_MS));
+  const nextBday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+  if (nextBday < today) nextBday.setFullYear(nextBday.getFullYear() + 1);
+  const upcoming = [
+    { ...CAL.out, date: addDays(today, 30), group: "upcoming" },
+    { ...CAL.inn, date: addDays(today, 90), group: "upcoming" },
+    { ...CAL.annual, date: nextBday, group: "upcoming" },
+  ];
+  if (years >= 6.5) upcoming.push({ ...CAL.senior, date: addDays(today, 182), group: "upcoming" });
+  return { events: [...milestones, ...upcoming], years, nextBday };
+}
+
+function whenText(days) {
+  if (days < 0) return tr("已过");
+  if (days === 0) return tr("就是今天");
+  return tr("还有 {n} 天", { n: days });
+}
+
+function calItem(ev, today) {
+  const days = Math.round((ev.date - today) / DAY_MS);
+  const cls = days < 0 ? "done" : days === 0 ? "today" : "upcoming";
+  return `
+    <li class="cal-item cal-item--${cls}">
+      <span class="cal-item__date">${fmtDate(ev.date)}<span class="cal-item__when">${whenText(days)}</span></span>
+      <div class="cal-item__body">
+        <h4>${tr(ev.key)} <span class="cal-tag">${tr(ev.tag)}</span></h4>
+        <p>${tr(ev.desc)}</p>
+      </div>
+    </li>`;
+}
+
+function renderCalendar() {
+  const birth = parseDate(calBirth.value);
+  const today = startOfToday();
+  if (!birth) {
+    calAge.textContent = "";
+    calList.innerHTML = `<p class="food-empty">${tr("请选择猫咪的生日，生成专属时间表。")}</p>`;
+    return;
+  }
+  if (birth > today) {
+    calAge.textContent = "";
+    calList.innerHTML = `<p class="food-empty">${tr("生日不能晚于今天。")}</p>`;
+    return;
+  }
+  const { events, years } = buildCalendar(birth);
+  const wholeYears = Math.floor(years);
+  const months = Math.floor((years - wholeYears) * 12);
+  calAge.textContent = years < 1
+    ? tr("现在 {m} 个月大 · 约等于人类 {h} 岁", { m: Math.max(1, Math.floor(years * 12)), h: humanAgeOf(years) })
+    : tr("现在 {y} 岁 {m} 个月 · 约等于人类 {h} 岁", { y: wholeYears, m: months, h: humanAgeOf(years) });
+  const ms = events.filter((e) => e.group === "milestone");
+  const up = events.filter((e) => e.group === "upcoming");
+  calList.innerHTML = `
+    <p class="cal-group">${tr("幼猫里程碑")}</p>
+    <ul class="cal-list">${ms.map((e) => calItem(e, today)).join("")}</ul>
+    <p class="cal-group">${tr("接下来的提醒")}</p>
+    <ul class="cal-list">${up.map((e) => calItem(e, today)).join("")}</ul>`;
+}
+
+function icsEsc(str) {
+  return String(str).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+function icsDay(d) {
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function buildIcsEvents() {
+  const today = startOfToday();
+  const birth = parseDate(calBirth.value);
+  if (!birth || birth > today) return [];
+  const { events, years, nextBday } = buildCalendar(birth);
+  const list = events.filter((e) => e.group === "milestone" && e.date >= today);
+  for (let i = 1; i <= 12; i++) list.push({ ...CAL.out, date: addDays(today, 30 * i) });
+  for (let i = 1; i <= 4; i++) list.push({ ...CAL.inn, date: addDays(today, 90 * i) });
+  list.push({ ...CAL.annual, date: nextBday });
+  if (years >= 6.5) {
+    list.push({ ...CAL.senior, date: addDays(today, 182) });
+    list.push({ ...CAL.senior, date: addDays(today, 365) });
+  }
+  return list.sort((a, b) => a.date - b.date);
+}
+
+function buildIcs() {
+  const list = buildIcsEvents();
+  if (!list.length) return "";
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Maobaoli//Cat Care Calendar//ZH", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  list.forEach((ev, i) => {
+    const title = "🐱 " + tr(ev.key);
+    lines.push("BEGIN:VEVENT");
+    lines.push(`UID:maobaoli-${icsDay(ev.date)}-${i}@blackjaxx.github.io`);
+    lines.push(`DTSTAMP:${stamp}`);
+    lines.push(`DTSTART;VALUE=DATE:${icsDay(ev.date)}`);
+    lines.push(`DTEND;VALUE=DATE:${icsDay(addDays(ev.date, 1))}`);
+    lines.push(`SUMMARY:${icsEsc(title)}`);
+    lines.push(`DESCRIPTION:${icsEsc(tr(ev.desc))}`);
+    lines.push("BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(title)}`, "END:VALARM");
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
+}
+
+calBirth.addEventListener("input", renderCalendar);
+calBirth.addEventListener("change", renderCalendar);
+calExport.addEventListener("click", () => {
+  const ics = buildIcs();
+  if (!ics) {
+    calMsg.textContent = tr("请先选择猫咪的生日。");
+    return;
+  }
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "maobaoli-cat-care.ics";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  calMsg.textContent = tr("已生成日历文件，打开即可导入手机或电脑日历。");
+  clearTimeout(calMsgTimer);
+  calMsgTimer = setTimeout(() => { calMsg.textContent = ""; }, 6000);
+});
+
+/* ---------- 百科：危险食物速查 ---------- */
+const FOODS = [
+  { icon: "🧅", level: "no", name: "洋葱 / 大蒜 / 葱 / 韭菜", kw: "onion onions garlic scallion chives allium", desc: "葱属植物破坏红细胞，可致溶血性贫血；生、熟、粉末都危险" },
+  { icon: "🍫", level: "no", name: "巧克力 / 可可", kw: "chocolate cocoa", desc: "含可可碱和咖啡因，可致心跳加速、呕吐甚至抽搐" },
+  { icon: "🍇", level: "no", name: "葡萄 / 葡萄干", kw: "grape grapes raisin raisins", desc: "可致急性肾衰竭，少量也可能出问题" },
+  { icon: "🌸", level: "no", name: "百合", kw: "lily lilies", desc: "全株（连花粉）剧毒，极少量即可引发急性肾衰竭" },
+  { icon: "🍷", level: "no", name: "酒精", kw: "alcohol wine beer", desc: "可致呕吐、共济失调、昏迷甚至死亡" },
+  { icon: "🍬", level: "no", name: "木糖醇（无糖口香糖、部分花生酱）", kw: "xylitol gum peanut butter", desc: "会引起低血糖和肝损伤" },
+  { icon: "☕", level: "no", name: "咖啡 / 茶 / 能量饮料", kw: "coffee tea caffeine energy drink", desc: "咖啡因中毒，心跳加快、颤抖" },
+  { icon: "🍞", level: "no", name: "生面团", kw: "dough bread yeast", desc: "在胃里发酵产气产酒精，又胀又中毒" },
+  { icon: "🍄", level: "no", name: "野生蘑菇", kw: "mushroom mushrooms", desc: "毒素难以判断，别拿猫去赌" },
+  { icon: "🦴", level: "no", name: "熟骨头 / 鱼刺", kw: "bone bones fish bone", desc: "易碎成尖刺，划伤或刺穿消化道" },
+  { icon: "🥛", level: "care", name: "牛奶 / 乳制品", kw: "milk dairy cheese", desc: "多数猫乳糖不耐，容易软便腹泻" },
+  { icon: "🐟", level: "care", name: "生鱼 / 生肉", kw: "raw fish meat", desc: "细菌、寄生虫风险；长期吃生鱼会破坏维生素 B1" },
+  { icon: "🥚", level: "care", name: "生鸡蛋", kw: "raw egg eggs", desc: "沙门氏菌风险，蛋清还会影响生物素吸收" },
+  { icon: "🐠", level: "care", name: "金枪鱼（人食罐头）", kw: "tuna", desc: "长期喂营养不均衡，还有汞蓄积风险" },
+  { icon: "🧂", level: "care", name: "盐 / 咸食", kw: "salt salty sodium", desc: "高钠伤肾，重则钠中毒" },
+  { icon: "🥜", level: "care", name: "坚果（夏威夷果、杏仁、核桃）", kw: "nut nuts macadamia almond walnut", desc: "高脂易呛，夏威夷果对宠物有毒" },
+  { icon: "🍋", level: "care", name: "柑橘类（柠檬、橘子、柚子）", kw: "citrus lemon orange pomelo", desc: "果皮精油刺激肠胃，可能引起呕吐" },
+  { icon: "🥑", level: "care", name: "牛油果", kw: "avocado", desc: "含 persin，果核和果皮尤其危险" },
+  { icon: "🍖", level: "care", name: "动物肝脏", kw: "liver", desc: "少量补铁，长期大量会维生素 A 中毒" },
+  { icon: "🍰", level: "care", name: "甜食 / 含糖零食", kw: "sweets sugar candy", desc: "糖分负担大，还可能含木糖醇" },
+  { icon: "🍗", level: "ok", name: "熟鸡肉 / 熟牛肉", kw: "chicken beef cooked meat", desc: "白水煮熟、不加盐和调料，撕碎少量喂" },
+  { icon: "🥚", level: "ok", name: "熟蛋黄", kw: "egg yolk", desc: "每周 1–2 次、少量喂；生蛋不建议" },
+  { icon: "🎃", level: "ok", name: "南瓜", kw: "pumpkin", desc: "蒸熟少量，帮助消化" },
+  { icon: "🥕", level: "ok", name: "胡萝卜", kw: "carrot carrots", desc: "煮熟切小块，当零食少量" },
+  { icon: "🍎", level: "ok", name: "苹果", kw: "apple apples", desc: "去籽去核，只喂少量果肉" },
+  { icon: "🍌", level: "ok", name: "香蕉", kw: "banana bananas", desc: "极少量当零食，别当主食" },
+  { icon: "🫐", level: "ok", name: "蓝莓", kw: "blueberry blueberries", desc: "洗净压碎少量喂" },
+  { icon: "🍉", level: "ok", name: "西瓜", kw: "watermelon", desc: "去籽、少量，别喂冰镇的" },
+  { icon: "🌱", level: "ok", name: "猫草", kw: "cat grass", desc: "帮助排出毛球，少量即可" },
+  { icon: "🍲", level: "ok", name: "无盐肉汤", kw: "broth soup", desc: "自制无洋葱大蒜的肉汤，少量" },
+];
+const FOOD_LEVELS = { no: "禁食", care: "慎喂", ok: "可以吃" };
+
+const foodGrid = $("#foodGrid");
+const foodCount = $("#foodCount");
+const foodSearch = $("#foodSearch");
+let foodFilter = "all";
+
+function escHtml(str) {
+  const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(str).split("").map((c) => map[c] || c).join("");
+}
+
+function renderFoods() {
+  const raw = (foodSearch.value || "").trim();
+  const q = raw.toLowerCase();
+  const list = FOODS.filter((f) => {
+    if (foodFilter !== "all" && f.level !== foodFilter) return false;
+    if (!q) return true;
+    return [f.name, f.desc, f.kw || "", tr(f.name), tr(f.desc)].join(" ").toLowerCase().includes(q);
+  });
+  foodGrid.innerHTML = list.length
+    ? list.map((f) => `
+      <article class="food-card food-card--${f.level}">
+        <span class="food-card__icon" aria-hidden="true">${f.icon}</span>
+        <div class="food-card__body">
+          <h4>${tr(f.name)} <span class="food-tag">${tr(FOOD_LEVELS[f.level])}</span></h4>
+          <p>${tr(f.desc)}</p>
+        </div>
+      </article>`).join("")
+    : `<p class="food-empty">${tr("没有找到「{q}」——拿不准就别喂，先问兽医。", { q: escHtml(raw) })}</p>`;
+  foodCount.textContent = tr("共 {n} 种食物", { n: list.length });
+}
+
+foodSearch.addEventListener("input", renderFoods);
+$$(".filter--food .filter__btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    foodFilter = btn.dataset.foodFilter;
+    $$(".filter--food .filter__btn").forEach((b) => {
+      b.classList.toggle("is-active", b === btn);
+      b.setAttribute("aria-selected", String(b === btn));
+    });
+    renderFoods();
+  });
+});
 
 /* ---------- 保护流浪动物：领养自测清单 ---------- */
 const checkItems = $$("[data-checklist] input[type='checkbox']");
@@ -511,6 +768,7 @@ window.addEventListener(
 toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
 /* ---------- 初始化 ---------- */
+if (!calBirth.value) calBirth.value = fmtDate(addYears(startOfToday(), -4));
 loadSupport();
 loadSiteStats();
 updateAge();

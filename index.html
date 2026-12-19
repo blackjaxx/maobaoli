@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=20261217-1">
+  <link rel="stylesheet" href="css/style.css?v=20261219-1">
 </head>
 <body>
 
@@ -86,14 +86,17 @@
         </div>
         <dl class="hero__stats">
           <div><dd>8</dd><dt>张日常照片</dt></div>
-          <div><dd>18</dd><dt>条百科科普</dt></div>
+          <div><dd>21</dd><dt>条百科科普</dt></div>
           <div><dd>10</dd><dt>类病症速查</dt></div>
         </dl>
       </div>
 
       <figure class="hero__media">
-        <img src="assets/cat/photo-6-portrait.jpg"
-             alt="猫暴力戴着彩色毛球项圈坐在地上抬头看镜头的照片" width="1280" height="1600">
+        <picture>
+          <source type="image/webp" srcset="assets/cat/webp/photo-6-portrait-480.webp 480w, assets/cat/webp/photo-6-portrait-899.webp 899w" sizes="(max-width: 900px) 92vw, 520px">
+          <img src="assets/cat/photo-6-portrait.jpg"
+               alt="猫暴力戴着彩色毛球项圈坐在地上抬头看镜头的照片" width="1280" height="1600" fetchpriority="high">
+        </picture>
       </figure>
     </div>
     <div class="hero__wave" aria-hidden="true">
@@ -112,7 +115,10 @@
 
       <div class="profile reveal">
         <figure class="profile__figure">
-          <img src="assets/cat/photo-8-lean.jpg" alt="猫暴力从猫窝里探出头，两只前爪交叠搭在窝边的照片" width="1280" height="1600" loading="lazy">
+          <picture>
+            <source type="image/webp" srcset="assets/cat/webp/photo-8-lean-480.webp 480w, assets/cat/webp/photo-8-lean-899.webp 899w" sizes="(max-width: 900px) 90vw, 430px">
+            <img src="assets/cat/photo-8-lean.jpg" alt="猫暴力从猫窝里探出头，两只前爪交叠搭在窝边的照片" width="1280" height="1600" loading="lazy" decoding="async">
+          </picture>
         </figure>
         <div class="profile__info">
           <dl class="profile__facts">
@@ -138,15 +144,24 @@
 
       <div class="grid grid--3 profile__moments reveal">
         <button class="moment" type="button" data-photo="0">
-          <img src="assets/cat/photo-1-box.jpg" alt="猫暴力四脚朝天躺在纸箱里的照片" loading="lazy" width="1280" height="1600">
+          <picture>
+            <source type="image/webp" srcset="assets/cat/webp/photo-1-box-480.webp 480w, assets/cat/webp/photo-1-box-1199.webp 1199w" sizes="(max-width: 760px) 92vw, 340px">
+            <img src="assets/cat/photo-1-box.jpg" alt="猫暴力四脚朝天躺在纸箱里的照片" loading="lazy" decoding="async" width="1280" height="1600">
+          </picture>
           <span>纸箱里的日常</span>
         </button>
         <button class="moment" type="button" data-photo="2">
-          <img src="assets/cat/photo-3-laptop.jpg" alt="猫暴力在笔记本电脑后面探头看的照片" loading="lazy" width="1280" height="1600">
+          <picture>
+            <source type="image/webp" srcset="assets/cat/webp/photo-3-laptop-480.webp 480w, assets/cat/webp/photo-3-laptop-1199.webp 1199w" sizes="(max-width: 760px) 92vw, 340px">
+            <img src="assets/cat/photo-3-laptop.jpg" alt="猫暴力在笔记本电脑后面探头看的照片" loading="lazy" decoding="async" width="1280" height="1600">
+          </picture>
           <span>笔记本后面的猫</span>
         </button>
         <button class="moment" type="button" data-photo="6">
-          <img src="assets/cat/photo-7-yawn.jpg" alt="猫暴力张大嘴巴打哈欠的照片" loading="lazy" width="1280" height="1600">
+          <picture>
+            <source type="image/webp" srcset="assets/cat/webp/photo-7-yawn-480.webp 480w, assets/cat/webp/photo-7-yawn-899.webp 899w" sizes="(max-width: 760px) 92vw, 340px">
+            <img src="assets/cat/photo-7-yawn.jpg" alt="猫暴力张大嘴巴打哈欠的照片" loading="lazy" decoding="async" width="1280" height="1600">
+          </picture>
           <span>打哈欠的瞬间</span>
         </button>
       </div>
@@ -282,6 +297,38 @@
         </div>
         <p class="age-calc__note">换算为近似值：第 1 年约相当于人类 15 岁，第 2 年约 24 岁，此后每年约增加 4 岁。</p>
       </div>
+
+      <h3 class="wiki__sub reveal">养猫日历</h3>
+      <p class="wiki__sub-lead reveal">填上猫咪的生日，生成疫苗、驱虫、绝育和体检时间表，还能一键导出到手机日历。</p>
+      <div class="care-cal reveal">
+        <div class="care-cal__row">
+          <label class="care-cal__label" for="calBirth">猫咪生日</label>
+          <input id="calBirth" type="date" aria-label="猫咪生日">
+          <span class="care-cal__hint" id="calAge" aria-live="polite"></span>
+          <button class="btn btn--primary btn--sm care-cal__export" id="calExport" type="button">导出日历 (.ics)</button>
+        </div>
+        <p class="care-cal__msg" id="calMsg" aria-live="polite"></p>
+        <div id="calList"></div>
+        <p class="care-cal__note">时间表按常规兽医建议整理，仅供参考；疫苗品牌、驱虫频率请以你的兽医和药品说明为准。</p>
+      </div>
+
+      <h3 class="wiki__sub reveal">危险食物速查</h3>
+      <p class="wiki__sub-lead reveal">猫不能吃什么？输入名称快速查，或按安全等级筛选。</p>
+      <div class="food-tools reveal">
+        <label class="food-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="foodSearch" type="search" placeholder="搜索食物，如：百合、巧克力、牛奶…" aria-label="搜索食物" autocomplete="off">
+        </label>
+        <div class="filter filter--food" role="tablist" aria-label="按安全等级筛选食物">
+          <button class="filter__btn is-active" type="button" data-food-filter="all" role="tab" aria-selected="true">全部</button>
+          <button class="filter__btn" type="button" data-food-filter="no" role="tab" aria-selected="false">⛔ 禁食</button>
+          <button class="filter__btn" type="button" data-food-filter="care" role="tab" aria-selected="false">⚠️ 慎喂</button>
+          <button class="filter__btn" type="button" data-food-filter="ok" role="tab" aria-selected="false">✅ 可以吃</button>
+        </div>
+      </div>
+      <p class="filter-count" id="foodCount" aria-live="polite">共 30 种食物</p>
+      <div class="food-grid reveal" id="foodGrid"></div>
+      <p class="food-note">⚠️ 拿不准就别喂；误食有毒食物请立即联系兽医，不要自行催吐。</p>
 
       <h3 class="wiki__sub reveal">常见家猫品种速览</h3>
       <p class="wiki__sub-lead reveal">不同品种的性格与打理成本差异不小，按需求筛选看看。</p>
@@ -748,6 +795,6 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M12 19V6m0 0-6 6m6-6 6 6"/></svg>
 </button>
 
-<script src="js/main.js?v=20261217-1"></script>
+<script src="js/main.js?v=20261219-1"></script>
 </body>
 </html>
