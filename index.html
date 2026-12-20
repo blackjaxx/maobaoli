@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=20261219-3">
+  <link rel="stylesheet" href="css/style.css?v=20261219-4">
 </head>
 <body>
 
@@ -90,9 +90,9 @@
           <a class="btn btn--ghost btn--lg" href="#tips">养猫技巧</a>
         </div>
         <dl class="hero__stats">
-          <div><dd>8</dd><dt>张日常照片</dt></div>
-          <div><dd>21</dd><dt>条百科科普</dt></div>
-          <div><dd>10</dd><dt>类病症速查</dt></div>
+          <div><dd id="statPhotos">8</dd><dt>张日常照片</dt></div>
+          <div><dd id="statFacts">21</dd><dt>条百科科普</dt></div>
+          <div><dd id="statConds">10</dd><dt>类病症速查</dt></div>
         </dl>
       </div>
 
@@ -304,6 +304,10 @@
           <span class="age-calc__unit">岁</span>
           <div class="age-calc__result" id="ageResult" aria-live="polite">约等于人类 15 岁 · 幼猫期</div>
         </div>
+        <div class="age-calc__foot">
+          <button class="btn btn--ghost btn--sm" id="ageShare" type="button">复制结果链接</button>
+          <span class="tool-msg" id="ageShareMsg" aria-live="polite"></span>
+        </div>
         <p class="age-calc__note">换算为近似值：第 1 年约相当于人类 15 岁，第 2 年约 24 岁，此后每年约增加 4 岁。</p>
       </div>
 
@@ -314,6 +318,7 @@
           <label class="care-cal__label" for="calBirth">猫咪生日</label>
           <input id="calBirth" type="date" aria-label="猫咪生日">
           <span class="care-cal__hint" id="calAge" aria-live="polite"></span>
+          <button class="btn btn--ghost btn--sm care-cal__copy" id="calCopy" type="button">复制链接</button>
           <button class="btn btn--primary btn--sm care-cal__export" id="calExport" type="button">导出日历 (.ics)</button>
         </div>
         <p class="care-cal__msg" id="calMsg" aria-live="polite"></p>
@@ -812,6 +817,6 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M12 19V6m0 0-6 6m6-6 6 6"/></svg>
 </button>
 
-<script src="js/main.js?v=20261219-3"></script>
+<script src="js/main.js?v=20261219-4"></script>
 </body>
 </html>

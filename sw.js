@@ -4,8 +4,8 @@ const CACHE = "maobaoli-v1";
 const PRECACHE = [
   "./",
   "index.html",
-  "css/style.css?v=20261219-3",
-  "js/main.js?v=20261219-3",
+  "css/style.css?v=20261219-4",
+  "js/main.js?v=20261219-4",
   "lang/en.js",
   "manifest.webmanifest",
   "assets/favicon.svg",

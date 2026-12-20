@@ -518,6 +518,9 @@ button { font-family: inherit; cursor: pointer; }
   font-weight: 700; font-size: 1rem; font-family: var(--font-serif);
   border-radius: 999px; padding: 10px 22px;
 }
+.age-calc__foot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.tool-msg { font-size: 0.84rem; color: var(--green); font-weight: 600; }
+.tool-msg:empty { display: none; }
 .age-calc__note { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
 
 /* 养猫日历 */
@@ -534,7 +537,8 @@ button { font-family: inherit; cursor: pointer; }
 }
 .care-cal__row input[type="date"]:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(217, 108, 44, 0.14); }
 .care-cal__hint { font-size: 0.88rem; color: var(--orange-deep); font-weight: 600; }
-.care-cal__export { margin-left: auto; }
+.care-cal__copy { margin-left: auto; }
+.care-cal__export { margin-left: 0; }
 .care-cal__msg { margin-top: 10px; font-size: 0.86rem; color: var(--green); font-weight: 600; min-height: 0; }
 .care-cal__msg:empty { display: none; }
 .cal-group { font-size: 0.82rem; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; margin: 22px 0 8px; }
@@ -911,6 +915,7 @@ button { font-family: inherit; cursor: pointer; }
   .age-calc__result { margin-left: 0; }
   .wiki__sub { margin-top: 56px; }
   .care-cal { padding: 22px 18px; }
+  .care-cal__copy { margin-left: 0; }
   .quiz { padding: 22px 18px; }
   .care-cal__export { margin-left: 0; }
   .cal-item { flex-direction: column; gap: 4px; }

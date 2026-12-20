@@ -339,6 +339,49 @@ function updateAge() {
 }
 ageInput.addEventListener("input", updateAge);
 
+/* ---------- 工具：复制到剪贴板 ---------- */
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+const ageShare = $("#ageShare");
+const ageShareMsg = $("#ageShareMsg");
+let ageShareTimer = null;
+ageShare.addEventListener("click", async () => {
+  const a = parseFloat(ageInput.value);
+  if (isNaN(a) || a < 0) {
+    ageShareMsg.textContent = tr("请输入有效年龄");
+    return;
+  }
+  const val = Math.min(a, 30);
+  const u = new URL(location.href);
+  u.searchParams.set("age", String(val));
+  u.hash = "wiki";
+  const text = tr("猫暴力：{res}", { res: ageResult.textContent }) + "\n" + u.toString();
+  const ok = await copyText(text);
+  ageShareMsg.textContent = ok ? tr("已复制到剪贴板") : tr("复制失败，请手动复制链接");
+  clearTimeout(ageShareTimer);
+  ageShareTimer = setTimeout(() => { ageShareMsg.textContent = ""; }, 4000);
+});
+
 /* ---------- 百科：养猫日历 ---------- */
 const CAL = {
   v1: { key: "第一针猫三联（FVRCP）", desc: "8 周龄起接种第一针，之后每 3–4 周一针，共 2–3 针", tag: "幼猫" },
@@ -509,6 +552,22 @@ calExport.addEventListener("click", () => {
   calMsg.textContent = tr("已生成日历文件，打开即可导入手机或电脑日历。");
   clearTimeout(calMsgTimer);
   calMsgTimer = setTimeout(() => { calMsg.textContent = ""; }, 6000);
+});
+
+const calCopy = $("#calCopy");
+calCopy.addEventListener("click", async () => {
+  if (!parseDate(calBirth.value)) {
+    calMsg.textContent = tr("请先选择猫咪的生日。");
+    return;
+  }
+  const u = new URL(location.href);
+  u.searchParams.set("birth", calBirth.value);
+  u.hash = "wiki";
+  const text = tr("猫暴力养猫日历（{age}）", { age: calAge.textContent }) + "\n" + u.toString();
+  const ok = await copyText(text);
+  calMsg.textContent = ok ? tr("已复制到剪贴板") : tr("复制失败，请手动复制链接");
+  clearTimeout(calMsgTimer);
+  calMsgTimer = setTimeout(() => { calMsg.textContent = ""; }, 4000);
 });
 
 /* ---------- 百科：危险食物速查 ---------- */
@@ -1158,7 +1217,17 @@ window.addEventListener(
 toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
 /* ---------- 初始化 ---------- */
-if (!calBirth.value) calBirth.value = fmtDate(addYears(startOfToday(), -4));
+const initParams = new URLSearchParams(location.search);
+const initAge = parseFloat(initParams.get("age"));
+if (!isNaN(initAge) && initAge >= 0) ageInput.value = Math.min(initAge, 30);
+if (!calBirth.value) {
+  const initBirth = initParams.get("birth");
+  calBirth.value = parseDate(initBirth) ? initBirth : fmtDate(addYears(startOfToday(), -4));
+}
+/* 首屏统计按页面实际内容计算 */
+$("#statPhotos").textContent = PHOTOS.length;
+$("#statFacts").textContent = $$(".fact-card").length;
+$("#statConds").textContent = $$("#healthGrid .cond-card").length;
 newCatQuiz();
 newBreedQuiz();
 loadSupport();
