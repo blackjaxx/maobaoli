@@ -35,7 +35,7 @@ python3 -m http.server 8000
 ## Features
 
 - **Chinese / English**: one-click 中文 / EN switch in the top-right corner; the English pack loads on demand. Share `?lang=en` to open the English page directly; your choice is remembered in the browser
-- **My Cat**: profile table, short bio, hobby tags and selected moments
+- **My Cat**: profile table, short bio, hobby tags, selected moments and a **growth log** (dated weight entries with notes and a trend chart; stored only in your browser's `localStorage`, entries can be deleted)
 - **Gallery**: 8 everyday photos with a lightbox — prev/next buttons, ←/→ keys, Esc or click-outside to close; each photo ships as two WebP sizes (480w / original) loaded responsively
 - **Cat Wiki**: 21 fact cards (senses & body / nutrition & diet / behaviour & habits / fun facts), a cat body-language quick reference (8 common signals), a **cat body-language quiz** (6 random questions with a score), a cat age converter, a **cat care calendar** (enter a birthday to build a vaccine / deworming / neutering / check-up schedule and export it as `.ics`), a **dangerous foods quick check** (30 foods, searchable and filterable by never / caution / safe), 8 popular breeds (filter by trait), a **which-cat-suits-me quiz** (4 questions) and 6 major feline diseases
 - **Stray Cats**: the problem and its causes, six things you can do, a five-step guide to helping a stray, a before-you-adopt checklist with a progress bar (plus a shareable readiness card), and a "Light a heart" support button
@@ -104,7 +104,7 @@ Visits and support clicks are counted with the free public [Abacus](https://abac
 
 ## Privacy
 
-A static single page: no backend, no build step, no data collection, no third-party analytics. There are only two kinds of external request: the Abacus counter (visits and cheers) and the same-site language pack `lang/en.js` loaded on demand when you switch language. Your language preference lives only in your own browser's `localStorage`; the Service Worker caches same-origin static assets only, so the page opens offline.
+A static single page: no backend, no build step, no data collection, no third-party analytics. There are only two kinds of external request: the Abacus counter (visits and cheers) and the same-site language pack `lang/en.js` loaded on demand when you switch language. Your language preference and growth log live only in your own browser's `localStorage` (nothing is uploaded); the Service Worker caches same-origin static assets only, so the page opens offline.
 
 ## Feedback
 

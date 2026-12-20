@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=20261219-4">
+  <link rel="stylesheet" href="css/style.css?v=20261220-1">
 </head>
 <body>
 
@@ -169,6 +169,29 @@
           </picture>
           <span>打哈欠的瞬间</span>
         </button>
+      </div>
+
+      <div class="growth reveal" id="growth">
+        <h3 class="wiki__sub">成长记录</h3>
+        <p class="wiki__sub-lead">记下每次称重的日期和体重，数据只存在你自己的浏览器里（localStorage），不会上传。</p>
+        <div class="growth__card">
+          <form class="growth__form" id="growthForm" novalidate>
+            <label class="growth__field">日期
+              <input type="date" id="growthDate" aria-label="日期">
+            </label>
+            <label class="growth__field">体重（kg）
+              <input type="number" id="growthWeight" min="0.1" max="30" step="0.01" inputmode="decimal" placeholder="如 4.6" aria-label="体重（kg）">
+            </label>
+            <label class="growth__field">备注（可选）
+              <input type="text" id="growthNote" maxlength="30" placeholder="如：绝育后 / 换粮" aria-label="备注（可选）">
+            </label>
+            <button class="btn btn--primary btn--sm" type="submit">添加记录</button>
+          </form>
+          <div class="growth__summary" id="growthSummary" aria-live="polite"></div>
+          <div class="growth__chart" id="growthChart"></div>
+          <ul class="growth__list" id="growthList"></ul>
+          <p class="tool-msg" id="growthMsg" aria-live="polite"></p>
+        </div>
       </div>
     </div>
   </section>
@@ -817,6 +840,6 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M12 19V6m0 0-6 6m6-6 6 6"/></svg>
 </button>
 
-<script src="js/main.js?v=20261219-4"></script>
+<script src="js/main.js?v=20261220-1"></script>
 </body>
 </html>

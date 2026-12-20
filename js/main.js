@@ -137,6 +137,7 @@ function applyLang() {
   renderGallery();
   updateAge();
   renderCalendar();
+  renderGrowth();
   renderFoods();
   renderQuiz();
   renderBreedQuiz();
@@ -568,6 +569,116 @@ calCopy.addEventListener("click", async () => {
   calMsg.textContent = ok ? tr("已复制到剪贴板") : tr("复制失败，请手动复制链接");
   clearTimeout(calMsgTimer);
   calMsgTimer = setTimeout(() => { calMsg.textContent = ""; }, 4000);
+});
+
+/* ---------- 我家猫：成长记录（localStorage 本地保存） ---------- */
+const GROWTH_KEY = "maobaoli.growth";
+const growthForm = $("#growthForm");
+const growthDate = $("#growthDate");
+const growthWeight = $("#growthWeight");
+const growthNote = $("#growthNote");
+const growthSummary = $("#growthSummary");
+const growthChart = $("#growthChart");
+const growthList = $("#growthList");
+const growthMsg = $("#growthMsg");
+let growthMsgTimer = null;
+let growthData = [];
+
+function loadGrowth() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(GROWTH_KEY) || "[]");
+    growthData = Array.isArray(raw)
+      ? raw.filter((x) => x && typeof x.d === "string" && typeof x.w === "number" && typeof x.id === "string")
+      : [];
+  } catch (e) {
+    growthData = [];
+  }
+}
+function saveGrowth() {
+  try { localStorage.setItem(GROWTH_KEY, JSON.stringify(growthData)); } catch (e) {}
+}
+function growthMsgShow(key) {
+  growthMsg.textContent = tr(key);
+  clearTimeout(growthMsgTimer);
+  growthMsgTimer = setTimeout(() => { growthMsg.textContent = ""; }, 4000);
+}
+function growthChartSvg(asc) {
+  const W = 600, H = 170, padX = 48, padTop = 28, padBottom = 34;
+  const ws = asc.map((x) => x.w);
+  const min = Math.min(...ws);
+  const max = Math.max(...ws);
+  const span = max - min || 1;
+  const pts = asc.map((x, i) => {
+    const px = padX + (i * (W - padX * 2)) / (asc.length - 1);
+    const py = H - padBottom - ((x.w - min) / span) * (H - padTop - padBottom);
+    return [px, py, x];
+  });
+  const line = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const dots = pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4"></circle>`).join("");
+  const top = pts.map((p, i) => {
+    if (i !== 0 && i !== pts.length - 1) return "";
+    const anchor = i === 0 ? "start" : "end";
+    return `<text x="${p[0].toFixed(1)}" y="${(p[1] - 10).toFixed(1)}" text-anchor="${anchor}">${p[2].w.toFixed(2)}</text>`;
+  }).join("");
+  const bottom = pts.map((p, i) => {
+    if (i !== 0 && i !== pts.length - 1) return "";
+    const anchor = i === 0 ? "start" : "end";
+    return `<text class="growth__axis" x="${p[0].toFixed(1)}" y="${H - 8}" text-anchor="${anchor}">${p[2].d.slice(5)}</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr("体重变化曲线")}"><polyline points="${line}"></polyline>${dots}${top}${bottom}</svg>`;
+}
+function renderGrowth() {
+  const list = growthData.slice().sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+  if (!list.length) {
+    growthSummary.textContent = tr("还没有记录。称一次体重，开始记录它的成长吧。");
+    growthChart.innerHTML = "";
+    growthList.innerHTML = "";
+    return;
+  }
+  const latest = list[0];
+  let delta = "";
+  if (list.length >= 2) {
+    const diff = latest.w - list[1].w;
+    const sign = diff > 0 ? "+" : diff < 0 ? "−" : "±";
+    delta = " · " + tr("较上次 {d} kg", { d: sign + Math.abs(diff).toFixed(2) });
+  }
+  growthSummary.innerHTML = `${tr("最新体重")} <strong>${latest.w.toFixed(2)} kg</strong>${delta}`;
+  const asc = list.slice().reverse().slice(-12);
+  growthChart.innerHTML = asc.length >= 2 ? growthChartSvg(asc) : "";
+  growthList.innerHTML = list.map((x) => `
+    <li class="growth__item">
+      <span class="growth__date">${x.d}</span>
+      <span class="growth__w">${x.w.toFixed(2)} kg</span>
+      <span class="growth__note">${escHtml(x.n || "")}</span>
+      <button class="growth__del" type="button" data-growth-del="${x.id}" aria-label="${tr("删除这条记录")}">×</button>
+    </li>`).join("");
+}
+growthForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const d = growthDate.value;
+  const w = parseFloat(growthWeight.value);
+  if (!d || isNaN(w) || w <= 0 || w > 30) {
+    growthMsgShow("请输入有效的日期和体重（0–30 kg）。");
+    return;
+  }
+  growthData.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    d,
+    w: Math.round(w * 100) / 100,
+    n: (growthNote.value || "").trim().slice(0, 30),
+  });
+  saveGrowth();
+  growthWeight.value = "";
+  growthNote.value = "";
+  renderGrowth();
+  growthMsgShow("已添加记录，只保存在本机浏览器。");
+});
+growthList.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-growth-del]");
+  if (!btn) return;
+  growthData = growthData.filter((x) => x.id !== btn.dataset.growthDel);
+  saveGrowth();
+  renderGrowth();
 });
 
 /* ---------- 百科：危险食物速查 ---------- */
@@ -1228,6 +1339,9 @@ if (!calBirth.value) {
 $("#statPhotos").textContent = PHOTOS.length;
 $("#statFacts").textContent = $$(".fact-card").length;
 $("#statConds").textContent = $$("#healthGrid .cond-card").length;
+loadGrowth();
+if (!growthDate.value) growthDate.value = fmtDate(startOfToday());
+renderGrowth();
 newCatQuiz();
 newBreedQuiz();
 loadSupport();
