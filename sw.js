@@ -1,11 +1,14 @@
 /* 猫暴力 · Service Worker：核心资源预缓存，离线可打开
    注意：改了 index.html 里的 ?v= 版本号时，同步更新下面的 PRECACHE 列表 */
-const CACHE = "maobaoli-v1";
+const CACHE = "maobaoli-v2";
 const PRECACHE = [
   "./",
   "index.html",
-  "css/style.css?v=20261220-1",
-  "js/main.js?v=20261220-1",
+  "css/style.css?v=20261220-2",
+  "js/main.js?v=20261220-2",
+  "stray.html",
+  "css/stray.css?v=20261220-2",
+  "js/stray.js?v=20261220-4",
   "lang/en.js",
   "manifest.webmanifest",
   "assets/favicon.svg",

@@ -777,6 +777,17 @@ button { font-family: inherit; cursor: pointer; }
 .source-links a { color: var(--brown); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- 助力点赞 ---------- */
+/* 喂猫站入口 */
+.station-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 22px 26px; margin: 44px auto 0; max-width: 900px;
+  border-left: 4px solid var(--orange);
+}
+.station-entry__text { min-width: 0; flex: 1 1 260px; }
+.station-entry h3 { font-size: 1.15rem; margin-bottom: 4px; }
+.station-entry p { font-size: 0.9rem; color: var(--text); }
+
 .support {
   max-width: 680px; margin: 56px auto 0;
   background: linear-gradient(160deg, #FFF3E6, #FCE8D8);

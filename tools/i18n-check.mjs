@@ -14,8 +14,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const HTML = path.join(ROOT, 'index.html');
-const MAIN_JS = path.join(ROOT, 'js', 'main.js');
+const PAGES = [
+  { html: 'index.html', js: 'js/main.js' },
+  { html: 'stray.html', js: 'js/stray.js' },
+];
 const LANG_DIR = path.join(ROOT, 'lang');
 
 const hasCJK = s => /[\u4e00-\u9fff]/.test(s);
@@ -119,16 +121,18 @@ function scanHtml(src) {
   return { texts, attrs, title, desc };
 }
 
-/* ---------- 收集 key ---------- */
-const html = fs.readFileSync(HTML, 'utf8');
-const mainSrc = fs.readFileSync(MAIN_JS, 'utf8');
-const js = scanJs(mainSrc);
-const dom = scanHtml(html);
+/* ---------- 收集 key（扫描全部页面） ---------- */
 const LANG_NAMES = new Set(['中文', '简体中文', 'English']);
-
 const keys = new Set();
-for (const s of js.strings) if (needKey(s.value) && s.value.trim()) keys.add(s.value);
-for (const t of [...dom.texts, ...dom.attrs, dom.title, dom.desc]) if (t && needKey(t)) keys.add(t);
+const jsWarnings = [];
+for (const page of PAGES) {
+  const html = fs.readFileSync(path.join(ROOT, page.html), 'utf8');
+  const js = scanJs(fs.readFileSync(path.join(ROOT, page.js), 'utf8'));
+  const dom = scanHtml(html);
+  for (const s of js.strings) if (needKey(s.value) && s.value.trim()) keys.add(s.value);
+  for (const t of [...dom.texts, ...dom.attrs, dom.title, dom.desc]) if (t && needKey(t)) keys.add(t);
+  for (const w of js.warnings) jsWarnings.push(`${page.js}: ${w}`);
+}
 for (const name of LANG_NAMES) keys.delete(name);
 
 const keyList = [...keys].sort((a, b) => a.localeCompare(b, 'zh'));
@@ -184,6 +188,6 @@ for (const p of packs) {
     if (list.length > 5) console.log(`         ${label}: … 另 ${list.length - 5} 条`);
   }
 }
-if (js.warnings.length) { console.log('\n扫描告警：'); js.warnings.slice(0, 5).forEach(w => console.log('  ' + w)); }
+if (jsWarnings.length) { console.log('\n扫描告警：'); jsWarnings.slice(0, 8).forEach(w => console.log('  ' + w)); }
 if (bad) { console.log(`\n${bad} 个语言包需要处理`); process.exitCode = 1; }
 else console.log('\n所有语言包与页面一致');

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="喂猫站：本地优先的流浪猫投喂与 TNR 管理工具箱——投喂打卡、猫口档案、TNR 看板、物资台账、交接卡与备份，数据只存在你的浏览器里。">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFF9F2">
+  <title>喂猫站 · 流浪猫投喂与 TNR 管理</title>
+  <link rel="canonical" href="https://blackjaxx.github.io/maobaoli/stray.html">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="喂猫站">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="猫暴力">
+  <meta property="og:title" content="喂猫站 · 流浪猫投喂与 TNR 管理">
+  <meta property="og:description" content="本地优先的流浪猫投喂与 TNR 管理工具箱：投喂打卡、猫口档案、TNR 看板、物资台账、交接卡与备份。">
+  <meta property="og:url" content="https://blackjaxx.github.io/maobaoli/stray.html">
+  <meta property="og:image" content="https://blackjaxx.github.io/maobaoli/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="喂猫站 · 流浪猫投喂与 TNR 管理">
+  <meta name="twitter:description" content="本地优先的流浪猫投喂与 TNR 管理工具箱：投喂打卡、猫口档案、TNR 看板、物资台账、交接卡与备份。">
+  <meta name="twitter:image" content="https://blackjaxx.github.io/maobaoli/og.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=20261220-2">
+  <link rel="stylesheet" href="css/stray.css?v=20261220-2">
+</head>
+<body class="stray-page">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="喂猫站导航">
+    <a class="brand" href="index.html">
+      <svg class="brand__paw" viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="currentColor">
+          <ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/>
+          <ellipse cx="5.6" cy="9.8" rx="2.2" ry="3"/>
+          <ellipse cx="9.8" cy="7" rx="2.2" ry="3"/>
+          <ellipse cx="14.2" cy="7" rx="2.2" ry="3"/>
+          <ellipse cx="18.4" cy="9.8" rx="2.2" ry="3"/>
+        </g>
+      </svg>
+      <span>喂猫站</span>
+    </a>
+    <div class="nav__actions stray-nav__actions">
+      <a class="btn btn--ghost btn--sm" href="index.html">返回首页</a>
+      <div class="lang-switch" role="group" aria-label="语言">
+        <button class="lang-switch__btn is-active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button class="lang-switch__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main" class="stray">
+  <div class="container">
+
+    <!-- 只读快照视图 -->
+    <section class="st-snap" id="snapView" hidden></section>
+
+    <div id="strayMain">
+      <section class="stray-hero">
+        <h1>喂猫站</h1>
+        <p class="stray-hero__lead">本地优先的流浪猫投喂与 TNR 管理工具箱。投喂打卡、猫口档案、TNR 看板、物资台账和交接卡都在这一页，数据只存在你的浏览器里，可随时导出备份。</p>
+        <dl class="stray-stats">
+          <div><dd id="stCat">0</dd><dt>在册猫口</dt></div>
+          <div><dd id="stStation">0</dd><dt>投喂点</dt></div>
+          <div><dd id="stFeed">0</dd><dt>本月投喂</dt></div>
+          <div><dd id="stTnr">0%</dd><dt>绝育率</dt></div>
+        </dl>
+        <p class="stray-hero__privacy">🔒 数据保存在本机浏览器（localStorage），不会上传；换设备或清理浏览器前记得在「数据」里导出备份。</p>
+      </section>
+
+      <div class="stray-tabs" role="tablist" aria-label="喂猫站功能">
+        <button class="tabs__btn is-active" type="button" data-stab="today" role="tab" aria-selected="true">今天</button>
+        <button class="tabs__btn" type="button" data-stab="stations" role="tab" aria-selected="false">投喂点</button>
+        <button class="tabs__btn" type="button" data-stab="cats" role="tab" aria-selected="false">猫口</button>
+        <button class="tabs__btn" type="button" data-stab="tnr" role="tab" aria-selected="false">TNR 看板</button>
+        <button class="tabs__btn" type="button" data-stab="supplies" role="tab" aria-selected="false">物资</button>
+        <button class="tabs__btn" type="button" data-stab="data" role="tab" aria-selected="false">数据</button>
+      </div>
+
+      <!-- ===== 今天 ===== -->
+      <section class="stray-panel is-active" data-spanel="today" role="tabpanel">
+        <div class="st-reminders" id="reminders"></div>
+
+        <div class="st-card">
+          <h2 class="st-card__title">今日打卡</h2>
+          <form class="st-form" id="feedForm" novalidate>
+            <div class="st-form__grid">
+              <label class="st-field">投喂点
+                <select id="feedStation"></select>
+              </label>
+              <label class="st-field">日期
+                <input type="date" id="feedDate">
+              </label>
+              <label class="st-field">粮量（g）
+                <input type="number" id="feedAmount" min="0" max="5000" step="10" inputmode="decimal" placeholder="如 150">
+              </label>
+              <label class="st-field">食物
+                <select id="feedFood">
+                  <option value="">未记录</option>
+                  <option value="kibble">猫粮</option>
+                  <option value="wet">湿粮</option>
+                  <option value="can">罐头</option>
+                  <option value="other">其他</option>
+                </select>
+              </label>
+              <label class="st-field">天气
+                <select id="feedWeather">
+                  <option value="">未记录</option>
+                  <option value="sunny">晴</option>
+                  <option value="cloudy">阴</option>
+                  <option value="rain">雨</option>
+                  <option value="snow">雪</option>
+                  <option value="hot">热</option>
+                  <option value="cold">冷</option>
+                </select>
+              </label>
+              <label class="st-field st-field--wide">备注
+                <input type="text" id="feedNote" maxlength="60" placeholder="如：粮被雨淋了 / 有新猫出现">
+              </label>
+            </div>
+            <div class="st-checks">
+              <label class="st-check"><input type="checkbox" id="feedDone" checked><span>已投喂</span></label>
+              <label class="st-check"><input type="checkbox" id="feedWater"><span>换了水</span></label>
+              <label class="st-check"><input type="checkbox" id="feedClean"><span>清理了周边</span></label>
+            </div>
+            <p class="st-subhead">见到哪些猫（可多选，没见到就留空）</p>
+            <div class="st-chips" id="feedCats"></div>
+            <div class="st-form__foot">
+              <button class="btn btn--primary btn--sm" type="submit">保存打卡</button>
+              <span class="tool-msg" id="feedMsg" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="st-card">
+          <h2 class="st-card__title">今日记录</h2>
+          <ul class="st-list" id="todayFeeds"></ul>
+        </div>
+
+        <div class="st-card">
+          <h2 class="st-card__title">接力协作</h2>
+          <p class="st-card__lead">排个班，再把交接卡或只读快照链接发到群里——不注册也能看到今天谁喂过、下次轮到谁。</p>
+          <form class="st-form st-form--inline" id="shiftForm" novalidate>
+            <div class="st-form__grid">
+              <label class="st-field">日期
+                <input type="date" id="shiftDate">
+              </label>
+              <label class="st-field">投喂人
+                <input type="text" id="shiftPerson" maxlength="20" placeholder="如：小王">
+              </label>
+              <label class="st-field">投喂点
+                <select id="shiftStation"></select>
+              </label>
+              <button class="btn btn--primary btn--sm" type="submit">添加排班</button>
+            </div>
+            <p class="tool-msg" id="shiftMsg" aria-live="polite"></p>
+          </form>
+          <ul class="st-list" id="shiftList"></ul>
+          <div class="st-actions">
+            <button class="btn btn--ghost btn--sm" id="btnHandover" type="button">生成交接卡</button>
+            <button class="btn btn--ghost btn--sm" id="btnSnap" type="button">复制快照链接</button>
+            <span class="tool-msg" id="shareMsg" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 投喂点 ===== -->
+      <section class="stray-panel" data-spanel="stations" role="tabpanel">
+        <div class="st-card">
+          <div class="st-card__head">
+            <h2 class="st-card__title">投喂点</h2>
+            <button class="btn btn--primary btn--sm" id="btnStationNew" type="button">＋ 添加投喂点</button>
+          </div>
+          <form class="st-form" id="stationForm" hidden novalidate>
+            <input type="hidden" id="stationId">
+            <div class="st-form__grid">
+              <label class="st-field">名称
+                <input type="text" id="stationName" maxlength="24" placeholder="如：3 号楼东侧">
+              </label>
+              <label class="st-field">位置描述
+                <input type="text" id="stationLoc" maxlength="60" placeholder="如：3 号楼东侧绿化带，靠近快递柜">
+              </label>
+              <label class="st-field">投喂频率
+                <select id="stationFreq">
+                  <option value="daily">每天</option>
+                  <option value="every2">隔天</option>
+                  <option value="twice">每周两次</option>
+                  <option value="custom">自定义</option>
+                </select>
+              </label>
+              <label class="st-field">时间
+                <input type="time" id="stationTime">
+              </label>
+              <label class="st-field">每次投喂量（g）
+                <input type="number" id="stationAmount" min="0" max="5000" step="10" inputmode="decimal" placeholder="如 150">
+              </label>
+              <label class="st-field st-field--wide">环境备注
+                <input type="text" id="stationNote" maxlength="80" placeholder="如：靠近车流，晚上人多；需要顺手清理">
+              </label>
+            </div>
+            <div class="st-checks">
+              <span class="st-checks__label">周边风险</span>
+              <label class="st-check"><input type="checkbox" id="riskTraffic"><span>车流</span></label>
+              <label class="st-check"><input type="checkbox" id="riskDog"><span>狗</span></label>
+              <label class="st-check"><input type="checkbox" id="riskNeighbor"><span>居民投诉</span></label>
+            </div>
+            <div class="st-form__foot">
+              <button class="btn btn--primary btn--sm" type="submit">保存投喂点</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="stationCancel">取消</button>
+              <span class="tool-msg" id="stationMsg" aria-live="polite"></span>
+            </div>
+          </form>
+          <div class="st-grid" id="stationList"></div>
+        </div>
+      </section>
+
+      <!-- ===== 猫口 ===== -->
+      <section class="stray-panel" data-spanel="cats" role="tabpanel">
+        <div class="st-card">
+          <div class="st-card__head">
+            <h2 class="st-card__title">猫口档案</h2>
+            <button class="btn btn--primary btn--sm" id="btnCatNew" type="button">＋ 添加猫</button>
+          </div>
+          <div class="st-filter" id="catFilter" role="tablist" aria-label="按状态筛选猫">
+            <button class="filter__btn is-active" type="button" data-cat-filter="all" role="tab" aria-selected="true">全部</button>
+            <button class="filter__btn" type="button" data-cat-filter="active" role="tab" aria-selected="false">在册</button>
+            <button class="filter__btn" type="button" data-cat-filter="adoptable" role="tab" aria-selected="false">待领养</button>
+            <button class="filter__btn" type="button" data-cat-filter="adopted" role="tab" aria-selected="false">已领养</button>
+            <button class="filter__btn" type="button" data-cat-filter="missing" role="tab" aria-selected="false">失踪</button>
+          </div>
+          <form class="st-form" id="catForm" hidden novalidate>
+            <input type="hidden" id="catId">
+            <div class="st-form__grid">
+              <label class="st-field">名字
+                <input type="text" id="catName" maxlength="20" placeholder="如：小橘">
+              </label>
+              <label class="st-field">常驻投喂点
+                <select id="catStation"></select>
+              </label>
+              <label class="st-field">花色
+                <select id="catCoat">
+                  <option value="tabby">狸花</option>
+                  <option value="orange">橘猫</option>
+                  <option value="calico">三花</option>
+                  <option value="tuxedo">奶牛</option>
+                  <option value="white">白猫</option>
+                  <option value="black">黑猫</option>
+                  <option value="gray">灰/蓝猫</option>
+                  <option value="tortie">玳瑁</option>
+                  <option value="other">其他</option>
+                </select>
+              </label>
+              <label class="st-field">剪耳
+                <select id="catEar">
+                  <option value="none">未剪耳</option>
+                  <option value="left">左耳剪耳</option>
+                  <option value="right">右耳剪耳</option>
+                </select>
+              </label>
+              <label class="st-field">性别
+                <select id="catSex">
+                  <option value="unknown">未知</option>
+                  <option value="male">公</option>
+                  <option value="female">母</option>
+                </select>
+              </label>
+              <label class="st-field">年龄
+                <select id="catAge">
+                  <option value="unknown">未知</option>
+                  <option value="kitten">幼猫</option>
+                  <option value="young">青年</option>
+                  <option value="adult">成年</option>
+                  <option value="senior">老年</option>
+                </select>
+              </label>
+              <label class="st-field">亲人度
+                <select id="catFriendly">
+                  <option value="1">1 · 很怕人</option>
+                  <option value="2">2 · 有点躲</option>
+                  <option value="3" selected>3 · 一般</option>
+                  <option value="4">4 · 比较亲人</option>
+                  <option value="5">5 · 非常亲人</option>
+                </select>
+              </label>
+              <label class="st-field">状态
+                <select id="catStatus">
+                  <option value="active">在册</option>
+                  <option value="adoptable">待领养</option>
+                  <option value="adopted">已领养</option>
+                  <option value="missing">失踪</option>
+                </select>
+              </label>
+              <label class="st-field">TNR 阶段
+                <select id="catTnr"></select>
+              </label>
+              <label class="st-field">首次见到
+                <input type="date" id="catFirstSeen">
+              </label>
+              <label class="st-field">TNR 医院
+                <input type="text" id="catClinic" maxlength="30" placeholder="可选">
+              </label>
+              <label class="st-field">TNR 费用（元）
+                <input type="number" id="catCost" min="0" step="10" inputmode="decimal" placeholder="可选">
+              </label>
+              <label class="st-field st-field--wide">备注
+                <input type="text" id="catNote" maxlength="80" placeholder="如：左后腿有点跛，怕人">
+              </label>
+            </div>
+            <div class="st-photo">
+              <span class="st-field__label">照片（可选，会自动压缩后存在本机）</span>
+              <div class="st-photo__row">
+                <img id="catPhotoPreview" alt="" hidden>
+                <input type="file" id="catPhoto" accept="image/*">
+                <button class="btn btn--ghost btn--sm" type="button" id="catPhotoClear" hidden>移除照片</button>
+              </div>
+            </div>
+            <div class="st-form__foot">
+              <button class="btn btn--primary btn--sm" type="submit">保存猫档案</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="catCancel">取消</button>
+              <span class="tool-msg" id="catMsg" aria-live="polite"></span>
+            </div>
+          </form>
+          <div class="st-grid" id="catList"></div>
+        </div>
+
+        <div class="st-card" id="healthBox">
+          <div class="st-card__head">
+            <h2 class="st-card__title">健康观察</h2>
+            <button class="btn btn--ghost btn--sm" id="btnHealthNew" type="button">＋ 记录异常</button>
+          </div>
+          <p class="st-card__lead">发现异常信号先记一条，再对照<a href="index.html#health">病症速查</a>；受伤或拿不准时看<a href="index.html#welfare">遇到流浪动物五步指引</a>。</p>
+          <form class="st-form" id="healthForm" hidden novalidate>
+            <div class="st-form__grid">
+              <label class="st-field">哪只猫
+                <select id="healthCat"></select>
+              </label>
+              <label class="st-field">日期
+                <input type="date" id="healthDate">
+              </label>
+              <label class="st-field">状态
+                <select id="healthStatus">
+                  <option value="open">需跟进</option>
+                  <option value="vet">已就医</option>
+                  <option value="done">已处理</option>
+                </select>
+              </label>
+              <label class="st-field st-field--wide">备注
+                <input type="text" id="healthNote" maxlength="60" placeholder="如：右眼有分泌物，明天再看看">
+              </label>
+            </div>
+            <p class="st-subhead">异常信号（可多选）</p>
+            <div class="st-chips" id="healthSigns"></div>
+            <div class="st-form__foot">
+              <button class="btn btn--primary btn--sm" type="submit">保存记录</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="healthCancel">取消</button>
+              <span class="tool-msg" id="healthMsg" aria-live="polite"></span>
+            </div>
+          </form>
+          <ul class="st-list" id="healthList"></ul>
+        </div>
+      </section>
+
+      <!-- ===== TNR 看板 ===== -->
+      <section class="stray-panel" data-spanel="tnr" role="tabpanel">
+        <div class="st-card">
+          <div class="st-card__head">
+            <h2 class="st-card__title">TNR 看板</h2>
+          </div>
+          <p class="st-card__lead">TNR = 诱捕—绝育—放归。点「推进」把猫移到下一阶段，系统会自动记下日期；绝育放归后记得核对剪耳。</p>
+          <div class="tnr-stats" id="tnrStats"></div>
+          <div class="tnr-board" id="tnrBoard"></div>
+        </div>
+      </section>
+
+      <!-- ===== 物资 ===== -->
+      <section class="stray-panel" data-spanel="supplies" role="tabpanel">
+        <div class="st-card">
+          <div class="st-card__head">
+            <h2 class="st-card__title">物资台账</h2>
+            <button class="btn btn--primary btn--sm" id="btnSupplyNew" type="button">＋ 添加物资</button>
+          </div>
+          <div class="tnr-stats" id="supplyStats"></div>
+          <form class="st-form" id="supplyForm" hidden novalidate>
+            <input type="hidden" id="supplyId">
+            <div class="st-form__grid">
+              <label class="st-field">名称
+                <input type="text" id="supplyName" maxlength="24" placeholder="如：猫粮">
+              </label>
+              <label class="st-field">库存
+                <input type="number" id="supplyStock" min="0" step="0.01" inputmode="decimal" placeholder="如 2.5">
+              </label>
+              <label class="st-field">单位
+                <select id="supplyUnit">
+                  <option value="kg">kg</option>
+                  <option value="bag">袋</option>
+                  <option value="can">罐</option>
+                  <option value="tube">支</option>
+                  <option value="pc">个</option>
+                </select>
+              </label>
+              <label class="st-field">单价（元 / 单位）
+                <input type="number" id="supplyPrice" min="0" step="0.1" inputmode="decimal" placeholder="可选">
+              </label>
+              <label class="st-field">日均用量
+                <input type="number" id="supplyDaily" min="0" step="0.01" inputmode="decimal" placeholder="可选，如 0.08">
+              </label>
+              <label class="st-field">备注
+                <input type="text" id="supplyNote" maxlength="40" placeholder="可选">
+              </label>
+            </div>
+            <div class="st-form__foot">
+              <button class="btn btn--primary btn--sm" type="submit">保存物资</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="supplyCancel">取消</button>
+              <span class="tool-msg" id="supplyMsg" aria-live="polite"></span>
+            </div>
+          </form>
+          <div class="st-grid" id="supplyList"></div>
+        </div>
+      </section>
+
+      <!-- ===== 数据 ===== -->
+      <section class="stray-panel" data-spanel="data" role="tabpanel">
+        <div class="st-card">
+          <h2 class="st-card__title">月度报告</h2>
+          <p class="st-card__lead">把本月的投喂次数、粮量、猫口和绝育率做成一张卡片，发到群里或留作记录。</p>
+          <div class="tnr-stats" id="dataStats"></div>
+          <div class="st-actions">
+            <button class="btn btn--primary btn--sm" id="btnMonthCard" type="button">生成本月月报卡片</button>
+            <span class="tool-msg" id="monthMsg" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="st-card">
+          <h2 class="st-card__title">备份与合并</h2>
+          <p class="st-card__lead">数据只存在这台设备的浏览器里。导出 JSON 可以换设备、备份，或把几个人的记录合并到一起（按记录 id 去重，较新的覆盖较旧的）。</p>
+          <div class="st-actions">
+            <button class="btn btn--ghost btn--sm" id="btnExport" type="button">导出备份 (.json)</button>
+            <label class="btn btn--ghost btn--sm st-filebtn">导入并合并
+              <input type="file" id="importFile" accept="application/json,.json">
+            </label>
+            <button class="btn btn--ghost btn--sm st-danger" id="btnClear" type="button">清空全部数据</button>
+            <span class="tool-msg" id="dataMsg" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="st-card">
+          <h2 class="st-card__title">投喂日志</h2>
+          <ul class="st-list" id="feedLogList"></ul>
+        </div>
+
+        <div class="st-card">
+          <h2 class="st-card__title">健康记录</h2>
+          <ul class="st-list" id="healthLogList"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer stray-footer">
+  <div class="container footer__bottom">
+    <p>喂猫站是「猫暴力」的流浪猫投喂与 TNR 管理工具：数据只存在本机浏览器，不上传、不收集任何个人信息。</p>
+    <p>© 2026 猫暴力 · <a href="index.html">返回首页</a></p>
+  </div>
+</footer>
+
+<div class="st-toast" id="toast" aria-live="polite"></div>
+
+<script src="js/stray.js?v=20261220-4"></script>
+</body>
+</html>

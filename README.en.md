@@ -39,6 +39,7 @@ python3 -m http.server 8000
 - **Gallery**: 8 everyday photos with a lightbox — prev/next buttons, ←/→ keys, Esc or click-outside to close; each photo ships as two WebP sizes (480w / original) loaded responsively
 - **Cat Wiki**: 21 fact cards (senses & body / nutrition & diet / behaviour & habits / fun facts), a cat body-language quick reference (8 common signals), a **cat body-language quiz** (6 random questions with a score), a cat age converter, a **cat care calendar** (enter a birthday to build a vaccine / deworming / neutering / check-up schedule and export it as `.ics`), a **dangerous foods quick check** (30 foods, searchable and filterable by never / caution / safe), 8 popular breeds (filter by trait), a **which-cat-suits-me quiz** (4 questions) and 6 major feline diseases
 - **Stray Cats**: the problem and its causes, six things you can do, a five-step guide to helping a stray, a before-you-adopt checklist with a progress bar (plus a shareable readiness card), and a "Light a heart" support button
+- **Stray Station** (standalone page [`stray.html`](stray.html)): a local-first toolbox for feeding and managing stray cats — feeding stations and cat profiles (photos compressed locally), daily check-ins and reminders, a rota with handover cards and read-only snapshot links, a TNR board (stage machine + timeline + neuter rate), health watch follow-ups, supply tracking (stock / daily use / restock reminders), a monthly report card, and JSON export & merge; all data stays in `localStorage`
 - **Share cards**: quiz results and adoption readiness can be turned into a 1080×1350 image drawn entirely on Canvas (uses the system share sheet on mobile when available)
 - **PWA**: ships a manifest and Service Worker — add it to your home screen and open the cached page offline
 - **Cat Tips**: six lessons from a first-time cat owner
@@ -61,11 +62,14 @@ To add another language, add an entry to `LANGS` in `js/main.js`, create `lang/<
 
 ```
 maobaoli/
-├── index.html          # page structure (home / my cat / gallery / wiki / stray cats / tips / health / faq / footer)
-├── css/style.css       # design tokens + all styles
-├── js/main.js          # photo data, language switching and all interactions
-├── lang/en.js          # English pack (Chinese source text is the key)
-├── tools/i18n-check.mjs # dependency-free i18n checker
+├── index.html          # home page structure (home / my cat / gallery / wiki / stray cats / tips / health / faq / footer)
+├── stray.html          # Stray Station: feeding & TNR management (standalone page)
+├── css/style.css       # design tokens + home page styles
+├── css/stray.css       # Stray Station styles
+├── js/main.js          # home page photo data, language switching and interactions
+├── js/stray.js         # Stray Station data layer, rendering, cards and backups
+├── lang/en.js          # English pack (Chinese source text is the key; shared by both pages)
+├── tools/i18n-check.mjs # dependency-free i18n checker (scans index.html and stray.html)
 ├── manifest.webmanifest / sw.js  # PWA: app manifest and offline cache
 ├── assets/
 │   ├── favicon.svg     # paw-print favicon
@@ -104,7 +108,7 @@ Visits and support clicks are counted with the free public [Abacus](https://abac
 
 ## Privacy
 
-A static single page: no backend, no build step, no data collection, no third-party analytics. There are only two kinds of external request: the Abacus counter (visits and cheers) and the same-site language pack `lang/en.js` loaded on demand when you switch language. Your language preference and growth log live only in your own browser's `localStorage` (nothing is uploaded); the Service Worker caches same-origin static assets only, so the page opens offline.
+A static site: no backend, no build step, no data collection, no third-party analytics. There are only two kinds of external request: the Abacus counter (visits and cheers) and the same-site language pack `lang/en.js` loaded on demand when you switch language. Your language preference, growth log and everything in Stray Station live only in your own browser's `localStorage` (nothing is uploaded; export a backup from Stray Station → Data); the Service Worker caches same-origin static assets only, so the page opens offline.
 
 ## Feedback
 
